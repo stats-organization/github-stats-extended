@@ -1,6 +1,8 @@
+
 {
   "$schema": "./node_modules/turbo/schema.json",
   "globalDependencies": ["tsconfig.base.json"],
+  "globalPassThroughEnv": ["PAT_1"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
