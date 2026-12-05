@@ -49,13 +49,13 @@ jobs:
           context: .
           file: Dockerfile.vercel
           load: true
-          tags: ghcr.io/${{ github.repository }}:smoke-test
+          tags: github-stats-extended:smoke-test
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Smoke test
         run: |
-          docker run -d --name smoke-test -p 80:80 ghcr.io/${{ github.repository }}:smoke-test
+          docker run -d --name smoke-test -p 80:80 github-stats-extended:smoke-test
           for i in $(seq 1 30); do
             if curl -sf -o /dev/null http://localhost/; then
               echo "Server is up"
