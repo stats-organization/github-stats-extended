@@ -10,6 +10,7 @@ import starlightLinksValidator from "starlight-links-validator";
 import { rehypeCardImages } from "./src/plugins/rehypeCardImages.js";
 
 const base = "/frontend";
+const personal = process.env.PUBLIC_STATS_DISPLAY_WORKER === "true";
 
 // `pnpm dev:backend` serves the card endpoints; override to point at another instance.
 const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:9000";
@@ -19,9 +20,9 @@ const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:9000";
  * wizard is a page of the same site at `/frontend`.
  */
 export default defineConfig({
-  site: "https://github-stats-extended.vercel.app",
+  ...(personal ? {} : { site: "https://github-stats-extended.vercel.app" }),
   base,
-  outDir: "./build",
+  outDir: personal ? "../worker/build/frontend" : "./build",
   // One screenshot; not worth a native image dependency.
   image: { service: passthroughImageService() },
   markdown: {
@@ -39,7 +40,7 @@ export default defineConfig({
   integrations: [
     react(),
     starlight({
-      title: "GitHub Stats Extended",
+      title: personal ? "stats-display" : "GitHub Stats Extended",
       description: "Dynamically generate GitHub stats for your READMEs.",
       logo: { src: "./src/assets/appLogo64.png", alt: "" },
       // Starlight defaults to a favicon.svg this project does not ship.
@@ -59,7 +60,9 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/stats-organization/github-stats-extended",
+          href: personal
+            ? "https://github.com/TetewHeroez/stats-display"
+            : "https://github.com/stats-organization/github-stats-extended",
         },
       ],
       plugins: [

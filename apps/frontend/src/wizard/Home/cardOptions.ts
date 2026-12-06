@@ -33,10 +33,11 @@ export interface CardOptions {
 export function getDefaultCardOptions(
   userId: string,
   card: CardType,
+  repo = DEMO_REPO,
 ): CardOptions {
   return {
     selectedUserId: userId,
-    repo: DEMO_REPO,
+    repo,
     gist: DEMO_GIST,
     wakatimeUser: DEMO_WAKATIME_USER,
     selectedStatsRank: STATS_DEFAULT_RANK,

@@ -85,8 +85,8 @@ abstract class CardUrlBase<S extends CardUrlBase<S>> {
    * Absolute URL the `<img>`/SvgInline loads. `host` is passed in so this
    * module stays free of the `window`-dependent constants.
    */
-  toApiUrl(host: string): string {
-    return `https://${host}/api${this.toString()}`;
+  toApiUrl(host: string, protocol = "https:"): string {
+    return `${protocol}//${host}/api${this.toString()}`;
   }
 }
 

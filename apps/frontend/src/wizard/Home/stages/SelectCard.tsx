@@ -7,6 +7,11 @@ import {
   DEMO_USER,
   DEMO_WAKATIME_USER,
 } from "../../../constants";
+import {
+  PERSONAL_MODE,
+  PERSONAL_USERNAME,
+  PUBLIC_PIN_REPOSITORIES,
+} from "../../../personal";
 import { useUserId } from "../../../redux/selectors/userSelectors";
 import { Card } from "../../components/Card/Card";
 import { CardType } from "../../models/CardType";
@@ -23,7 +28,8 @@ export function SelectCardStage({
   selectedCardType,
   onCardTypeChange,
 }: SelectCardStageProps): JSX.Element {
-  const userId = useUserId(DEMO_USER);
+  const upstreamUserId = useUserId(DEMO_USER);
+  const userId = PERSONAL_MODE ? PERSONAL_USERNAME : upstreamUserId;
   const isDark = useIsDarkTheme();
 
   const options = useMemo<
@@ -51,7 +57,9 @@ export function SelectCardStage({
         title: "GitHub Extra Pin",
         description:
           "pin more than 6 repositories in your profile using a GitHub profile readme",
-        demoCard: cardUrl(CardType.PIN).repo(DEMO_REPO),
+        demoCard: cardUrl(CardType.PIN).repo(
+          PERSONAL_MODE ? (PUBLIC_PIN_REPOSITORIES[0] ?? "") : DEMO_REPO,
+        ),
         cardType: CardType.PIN,
       },
       {
@@ -76,31 +84,37 @@ export function SelectCardStage({
 
   return (
     <div className="w-full flex flex-wrap">
-      {options.map((card) => {
-        // Show dark-themed demo cards in dark mode so they fit the surroundings.
-        const demoCard = isDark
-          ? card.demoCard.theme("github_dark")
-          : card.demoCard;
-        return (
-          <button
-            className="p-2 lg:p-4"
-            key={card.cardType}
-            type="button"
-            onClick={() => {
-              onCardTypeChange(card.cardType);
-            }}
-          >
-            <Card
-              title={card.title}
-              description={card.description}
-              card={demoCard}
-              selected={selectedCardType === card.cardType}
-              fixedSize
-              stage={1}
-            />
-          </button>
-        );
-      })}
+      {options
+        .filter(
+          ({ cardType }) =>
+            !PERSONAL_MODE ||
+            (cardType !== CardType.GIST && cardType !== CardType.WAKATIME),
+        )
+        .map((card) => {
+          // Show dark-themed demo cards in dark mode so they fit the surroundings.
+          const demoCard = isDark
+            ? card.demoCard.theme("github_dark")
+            : card.demoCard;
+          return (
+            <button
+              className="p-2 lg:p-4"
+              key={card.cardType}
+              type="button"
+              onClick={() => {
+                onCardTypeChange(card.cardType);
+              }}
+            >
+              <Card
+                title={card.title}
+                description={card.description}
+                card={demoCard}
+                selected={selectedCardType === card.cardType}
+                fixedSize
+                stage={1}
+              />
+            </button>
+          );
+        })}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   DEMO_WAKATIME_USER,
   HOST,
 } from "./constants";
+import { PERSONAL_MODE } from "./personal";
 import additionalUserStars from "./wizard/mockData/additional_user_stars.json" with { type: "json" };
 import commentedIssues from "./wizard/mockData/commented_issues.json" with { type: "json" };
 import commentedPrs from "./wizard/mockData/commented_prs.json" with { type: "json" };
@@ -72,7 +73,7 @@ const defaultAdapter = getAdapter(axios.defaults.adapter);
 
 // mock responses to "anuraghazra" requests
 axios.defaults.adapter = async (config) => {
-  if (!shouldMock) {
+  if (!shouldMock && !PERSONAL_MODE) {
     return defaultAdapter(config);
   }
 
@@ -160,6 +161,9 @@ axios.defaults.adapter = async (config) => {
     case `https://${HOST}/api/wakatime-proxy?username=${DEMO_WAKATIME_USER}`:
       return createMockResponse(wakatimeProxy, config);
     default:
+      if (PERSONAL_MODE) {
+        throw new Error("Sample card data is unavailable.");
+      }
       return defaultAdapter(config);
   }
 };

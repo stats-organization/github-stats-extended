@@ -13,6 +13,7 @@ interface TextSectionProps {
 
   disabled?: boolean;
   placeholder?: string;
+  maxLength?: number | undefined;
 
   onPaste?: ClipboardEventHandler<HTMLInputElement>;
 }
@@ -24,6 +25,7 @@ export function TextSection({
   onValueChange,
   disabled = false,
   placeholder,
+  maxLength,
   onPaste,
 }: TextSectionProps): JSX.Element {
   const titleId = useId();
@@ -46,6 +48,7 @@ export function TextSection({
         }}
         disabled={disabled}
         placeholder={placeholder}
+        maxLength={maxLength}
         onPaste={onPaste}
       />
     </Section>

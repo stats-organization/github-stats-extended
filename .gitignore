@@ -18,6 +18,11 @@ apps/backend-copy
 apps/frontend/.env
 # Astro's generated types and content store
 apps/frontend/.astro
+apps/worker/.wrangler/
+apps/worker/.dev.vars*
+!apps/worker/.dev.vars.example
+apps/worker/.env*
+!apps/worker/.env.example
 
 
 .turbo

@@ -1,9 +1,14 @@
+import { PERSONAL_MODE } from "./personal";
+
 export const USE_LOGGER = true as boolean;
 
 // injected at container startup; see apps/backend/docker-entrypoint.sh
-export const CLIENT_ID = "__OAUTH_CLIENT_ID__";
+export const CLIENT_ID = PERSONAL_MODE ? "" : "__OAUTH_CLIENT_ID__";
 
 export const HOST = window.location.host;
+export const CARD_PROTOCOL = PERSONAL_MODE
+  ? window.location.protocol
+  : "https:";
 
 const REDIRECT_URI = `https://${HOST}/frontend`;
 

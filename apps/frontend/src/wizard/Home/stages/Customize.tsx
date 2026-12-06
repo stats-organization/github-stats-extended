@@ -6,6 +6,7 @@ import {
   DEMO_USER,
   DEMO_WAKATIME_USER,
 } from "../../../constants";
+import { PERSONAL_MODE, PUBLIC_PIN_REPOSITORIES } from "../../../personal";
 import { useIsAuthenticated } from "../../../redux/selectors/userSelectors";
 import { LinkExternal } from "../../../shared/LinkExternal";
 import { CardImage } from "../../components/Card/CardImage";
@@ -86,48 +87,67 @@ export function CustomizeStage({
   return (
     <div className="w-full flex flex-wrap">
       <div className="h-auto lg:w-2/5 md:w-1/2 p-10 rounded-sm bg-base-200">
-        {(cardType === CardType.STATS || cardType === CardType.TOP_LANGS) && (
-          <TextSection
-            title="Username"
-            description={
-              <>
-                Enter a GitHub username.
-                <br />
-                {!isAuthenticated && (
-                  <>
-                    Please{" "}
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setStage(0);
-                      }}
-                      className="underline text-primary"
-                    >
-                      log in
-                    </a>{" "}
-                    to change the username.
-                  </>
-                )}
-              </>
-            }
-            placeholder={`e.g. "${DEMO_USER}"`}
-            value={selectedUserId}
-            onValueChange={(value) => {
-              onOptionChange("selectedUserId", value);
-            }}
-            onPaste={(e) => {
-              e.preventDefault();
-              // if the user pasted a full GitHub URL, extract username
-              onOptionChange(
-                "selectedUserId",
-                pastedPathTail(e.clipboardData.getData("text"), 1),
-              );
-            }}
-            disabled={!isAuthenticated}
-          />
+        {!PERSONAL_MODE &&
+          (cardType === CardType.STATS || cardType === CardType.TOP_LANGS) && (
+            <TextSection
+              title="Username"
+              description={
+                <>
+                  Enter a GitHub username.
+                  <br />
+                  {!isAuthenticated && (
+                    <>
+                      Please{" "}
+                      <a
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setStage(0);
+                        }}
+                        className="underline text-primary"
+                      >
+                        log in
+                      </a>{" "}
+                      to change the username.
+                    </>
+                  )}
+                </>
+              }
+              placeholder={`e.g. "${DEMO_USER}"`}
+              value={selectedUserId}
+              onValueChange={(value) => {
+                onOptionChange("selectedUserId", value);
+              }}
+              onPaste={(e) => {
+                e.preventDefault();
+                // if the user pasted a full GitHub URL, extract username
+                onOptionChange(
+                  "selectedUserId",
+                  pastedPathTail(e.clipboardData.getData("text"), 1),
+                );
+              }}
+              disabled={!isAuthenticated}
+            />
+          )}
+        {PERSONAL_MODE && cardType === CardType.PIN && (
+          <label className="block mb-4 font-semibold">
+            Repository
+            <select
+              className="select mt-2 block"
+              value={repo}
+              onChange={(event) => {
+                onOptionChange("repo", event.target.value);
+              }}
+            >
+              {PUBLIC_PIN_REPOSITORIES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
-        {cardType === CardType.PIN && (
+        {!PERSONAL_MODE && cardType === CardType.PIN && (
           <TextSection
             title="Repository"
             description={
@@ -231,7 +251,7 @@ export function CustomizeStage({
             }}
           />
         )}
-        {cardType === CardType.STATS && (
+        {!PERSONAL_MODE && cardType === CardType.STATS && (
           <CheckboxSection
             title="Show All Stats?"
             text="Show all available statistics."
@@ -242,7 +262,7 @@ export function CustomizeStage({
             }}
           />
         )}
-        {cardType === CardType.STATS && (
+        {!PERSONAL_MODE && cardType === CardType.STATS && (
           <StatsRankSection
             selectedOption={selectedStatsRank}
             onOptionChange={(option) => {
@@ -353,6 +373,7 @@ export function CustomizeStage({
               </>
             }
             placeholder='e.g. "My GitHub Stats"'
+            maxLength={PERSONAL_MODE ? 80 : undefined}
             value={customTitle}
             onValueChange={(value) => {
               onOptionChange("customTitle", value);
@@ -406,7 +427,7 @@ export function CustomizeStage({
           >
             customization documentation
           </LinkExternal>{" "}
-          after you copied your card URL in step 5.
+          after copying your card URL.
         </div>
       </div>
       <div className="w-full lg:w-3/5 md:w-1/2 object-center pt-5 md:pt-0 pl-0 md:pl-5 lg:pl-0">

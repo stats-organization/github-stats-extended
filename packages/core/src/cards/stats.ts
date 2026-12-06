@@ -38,6 +38,7 @@ interface StatCardOptions extends CommonCardOptions {
   text_bold: boolean;
   rank_icon: RankIcon;
   show: Array<string>;
+  unavailable_stats: ReadonlySet<string>;
 }
 
 /** Meta data for a stat, used to build its text node and accessibility label. */
@@ -272,6 +273,7 @@ const renderStatsCard = (
     disable_animations = false,
     rank_icon = "default",
     show = [],
+    unavailable_stats,
   } = options;
 
   const lheight = parseInt(String(line_height), 10);
@@ -443,6 +445,14 @@ const renderStatsCard = (
     };
   }
 
+  for (const stat of Object.values(STATS)) {
+    if (unavailable_stats?.has(stat.id)) {
+      stat.value = "N/A";
+      delete stat.unitSymbol;
+      delete stat.link;
+    }
+  }
+
   const isLongLocale = locale ? LONG_LOCALES.includes(locale) : false;
 
   // check if all used labels are short
@@ -606,7 +616,7 @@ const renderStatsCard = (
     .join(", ");
 
   card.setAccessibilityLabel({
-    title: `${card.title}, Rank: ${rank.level}`,
+    title: hide_rank ? card.title : `${card.title}, Rank: ${rank.level}`,
     desc: labels,
   });
 

@@ -47,6 +47,29 @@ Dari terminal kedua di checkout yang sama, jalankan `node tests/upstream-svg/che
 
 ## Status tahap berikutnya
 
-Setelah pemilik menyelesaikan perubahan di GitHub, REST mengonfirmasi `TetewHeroez/stats-display-planning` mempertahankan ID repo lama `1486026083`. `TetewHeroez/stats-display` adalah fork publik dengan parent `stats-organization/github-stats-extended`. Branch `release` di fork menunjuk ke SHA baseline, dan branch default GitHub adalah `master`. Branch kerja `stats-display-work` dibuat secara lokal dari `origin/release`. Branch `main` lokal mengikuti `planning/main`. [Fork proyek](https://github.com/TetewHeroez/stats-display) · [Repo perencanaan](https://github.com/TetewHeroez/stats-display-planning)
+Setelah pemilik menyelesaikan perubahan di GitHub, REST mengonfirmasi `TetewHeroez/stats-display-planning` mempertahankan ID repo lama `1486026083`. `TetewHeroez/stats-display` adalah fork publik dengan parent `stats-organization/github-stats-extended`. Branch `release` di fork menunjuk ke SHA baseline, dan branch default GitHub adalah `master`. Branch kerja `stats-display-work` berasal dari `origin/release` dan mengikuti `origin/stats-display-work`. [Fork proyek](https://github.com/TetewHeroez/stats-display) · [Repo perencanaan](https://github.com/TetewHeroez/stats-display-planning)
 
-Tahap berikutnya adalah menyiapkan adapter data dan guard akun untuk kartu publik dengan baseline SVG yang sama. Uji agregat privat memerlukan [validasi izin dan cakupan](permissions-matrix.md). Push, deploy, dan pengukuran layanan Free menunggu persetujuan pemilik.
+## Port kartu publik ke Worker
+
+6 Desember 2026 UTC. REST GitHub mengonfirmasi repo `TetewHeroez/stats-display` adalah fork publik dan branch default-nya `master`. Pemeriksaan referensi upstream mengonfirmasi `release` masih di `63d509a35e951344ca4d893859f7e8be67a4e8e2` dan `master` di `efe757c2fd2f4fdc60f026ad9d00655df3d549bf`. Port memakai baseline `release` tersebut. [Fork proyek](https://github.com/TetewHeroez/stats-display)
+
+| Pemeriksaan                   | Hasil lokal                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build Astro personal          | Halaman `/frontend/` disajikan dari aset statis Worker. Chromium berhasil memilih Repo Card dan tema, melihat SVG live, dan menyalin Markdown dengan URL akun serta repo yang benar. Simulasi sesi OAuth lama tidak membuat permintaan autentikasi.                            |
+| SVG upstream                  | Sembilan SVG acuan cocok byte demi byte. Perubahan angka kontribusi fixture tetap terpisah dari commit pada ketiga tema.                                                                                                                                                       |
+| Unit dan integrasi            | `vitest run` lulus dengan 859 tes di 44 file, termasuk 21 tes Worker. Typecheck, ESLint, Knip, dan pengecekan lockfile juga lulus.                                                                                                                                             |
+| Smoke test dengan GitHub asli | Stats, Top Languages, dan Repo Card semuanya merespons 200 dengan SVG yang dapat diparse sebagai XML. `/health` merespons 200. Akun lain menghasilkan 400, endpoint OAuth upstream menghasilkan 404.                                                                           |
+| Wrangler `deploy --dry-run`   | Lulus dengan Wrangler `4.169.0` dan tanggal kompatibilitas `2026-11-27`. Versi ini memenuhi batas umur rilis pnpm upstream. Bundle berukuran 257,01 KiB atau 69,22 KiB setelah gzip, dengan 90 file aset.                                                                      |
+| Redirect dari GitHub          | Runtime lokal menolak opsi `redirect: "error"` pada tanggal kompatibilitas terpilih. Worker menggunakan `manual`, memeriksa status, dan tidak meneruskan redirect. [Request API Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/request/#redirect-handling) |
+
+Latensi HTTP lokal dari permintaan loopback sampai SVG selesai dibaca. Kartu menggunakan tema `tokyonight`. Pengukuran hangat mencakup 20 permintaan berurutan per rute setelah masing-masing rute menghasilkan SVG sukses.
+
+| Rute             | Satu sampel cache miss | p50 hangat | p95 hangat | Panggilan GitHub saat cache miss                                   |
+| ---------------- | ---------------------: | ---------: | ---------: | ------------------------------------------------------------------ |
+| `/api`           |               882,9 ms |   20,35 ms |   60,09 ms | 4. Opsi merged pull requests menambah satu.                        |
+| `/api/top-langs` |             1.836,3 ms |   12,69 ms |   22,83 ms | 1 daftar repo ditambah maksimal 30 panggilan bahasa dalam batch 4. |
+| `/api/pin`       |               734,2 ms |   10,30 ms |   23,57 ms | 1 permintaan metadata.                                             |
+
+Cache hit memakai SVG yang sudah dirender. Cache API Cloudflare berlaku per pusat data. Batas Workers Free yang diperiksa mencantumkan 10 ms CPU per request dan 50 subrequest per invokasi. Latensi lokal di atas adalah waktu HTTP keseluruhan. Pengukuran CPU, memori, dan kuota pada deployment aktual Workers Free masih memerlukan akses akun Cloudflare. [Cloudflare Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/) · [Batas Workers](https://developers.cloudflare.com/workers/platform/limits/)
+
+**Gate Fase 1** masih terbuka sampai smoke test dan pengukuran CPU di Workers Free selesai. REST Search memberi commit publik dari branch default yang terindeks. Rank dan agregat kontribusi menunggu sumber data serta [uji izin minimum](permissions-matrix.md). Kartu kontribusi, badge, npm, dan uptime menunggu fase berikutnya.

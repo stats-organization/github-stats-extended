@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "stats-display",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "vars": {
+    "GITHUB_USERNAME": "tetewheroez",
+    "STATS_CACHE_SECONDS": "3600"
+  },
+  "assets": {
+    "directory": "./build",
+    "run_worker_first": ["/api", "/api/*", "/health", "/health/"]
+  }
+}

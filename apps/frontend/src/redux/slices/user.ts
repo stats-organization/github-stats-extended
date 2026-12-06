@@ -1,6 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
+import { PERSONAL_MODE } from "../../personal";
+
 /**
  * @public
  * Used to snooze knip report.
@@ -23,8 +25,8 @@ function getFromLocalStorage(key: string): string | null {
 }
 
 const initialState: UserState = {
-  userId: getFromLocalStorage("userId"),
-  userKey: getFromLocalStorage("userKey"),
+  userId: PERSONAL_MODE ? null : getFromLocalStorage("userId"),
+  userKey: PERSONAL_MODE ? null : getFromLocalStorage("userKey"),
   token: null,
   privateAccess: null,
 };

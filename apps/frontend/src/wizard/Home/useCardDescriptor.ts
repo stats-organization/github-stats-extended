@@ -2,12 +2,14 @@ import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 
 import {
+  CARD_PROTOCOL,
   DEMO_GIST,
   DEMO_REPO,
   DEMO_USER,
   DEMO_WAKATIME_USER,
   HOST,
 } from "../../constants";
+import { PERSONAL_MODE } from "../../personal";
 import { CardType } from "../models/CardType";
 import type { CardUrlBuilder } from "../models/CardUrl";
 
@@ -44,6 +46,9 @@ export function useCardDescriptor({
   const [gistUrl, setGistUrl] = useState("");
 
   useEffect(() => {
+    if (PERSONAL_MODE) {
+      return;
+    }
     async function fetchGistURL() {
       try {
         const result = await axios.get<{ html_url: string }>(
@@ -59,7 +64,7 @@ export function useCardDescriptor({
 
   return useMemo<CardDescriptor>(() => {
     const pinRepo = repo.includes("/") ? repo : `${userId}/${repo}`;
-    const statsCardLink = themeBuilder.toApiUrl(HOST);
+    const statsCardLink = themeBuilder.toApiUrl(HOST, CARD_PROTOCOL);
 
     const descriptors: Record<CardType, CardDescriptor> = {
       [CardType.STATS]: {

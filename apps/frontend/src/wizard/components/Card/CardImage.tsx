@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import type { Ref } from "react";
 
-import { HOST } from "../../../constants";
+import { CARD_PROTOCOL, HOST } from "../../../constants";
 import type { CardUrlBuilder } from "../../models/CardUrl";
 
 import { SvgInline } from "./SvgInline";
@@ -23,7 +23,7 @@ export const CardImage = ({
   ref,
 }: CardImageProps) => {
   // `client=wizard` marks requests coming from the wizard preview.
-  const fullImageSrc = card.client("wizard").toApiUrl(HOST);
+  const fullImageSrc = card.client("wizard").toApiUrl(HOST, CARD_PROTOCOL);
 
   return (
     <div className={clsx("w-full relative", className)}>

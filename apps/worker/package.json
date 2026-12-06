@@ -1,0 +1,17 @@
+{
+  "name": "@stats-organization/stats-display-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "lint": "eslint",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@stats-organization/github-readme-stats-core": "workspace:^"
+  },
+  "devDependencies": {
+    "vitest": "catalog:default",
+    "wrangler": "4.169.0"
+  }
+}

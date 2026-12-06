@@ -1,3 +1,28 @@
+# stats-display
+
+Kartu GitHub publik untuk akun `tetewheroez`. Fork ini memakai renderer SVG, tema, dan wizard GitHub Stats Extended di Cloudflare Workers. Port awal menyediakan GitHub Stats, Top Languages, dan Repo Card untuk `stats-display`.
+
+## Preview lokal
+
+```bash
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build:worker
+pnpm dev:worker
+```
+
+Buka wizard di `http://localhost:8787/frontend/`. Wizard bisa menyalin Markdown setelah tema dipilih.
+
+```text
+http://localhost:8787/api?theme=tokyonight
+http://localhost:8787/api/top-langs?layout=compact&theme=tokyonight
+http://localhost:8787/api/pin?repo=stats-display&theme=tokyonight
+```
+
+Kartu menggunakan API GitHub publik tanpa token. Stats menampilkan `N/A` untuk metrik yang belum tersedia. GitHub dapat menyimpan gambar README dalam cache lewat Camo. Hasil Wrangler lokal dan status pengujian Cloudflare Workers Free ada di [validasi](docs/validation.md). Instruksi build dan konfigurasi ada di [panduan deploy](docs/deploy.md).
+
+## Referensi upstream
+
 <div align="center">
   <img src="docs/appIcon.svg" width="100px" alt="GitHub Stats Extended Logo" />
   <h1>GitHub Stats Extended</h1>

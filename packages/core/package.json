@@ -56,6 +56,10 @@
     ".": {
       "@stats/source": "./src/index.ts",
       "default": "./build/index.js"
+    },
+    "./renderers": {
+      "@stats/source": "./src/renderers.ts",
+      "default": "./build/renderers.js"
     }
   },
   "files": [

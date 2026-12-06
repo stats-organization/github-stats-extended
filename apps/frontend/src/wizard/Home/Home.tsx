@@ -6,6 +6,11 @@ import { v4 as uuidv4 } from "uuid";
 
 import { DEMO_USER } from "../../constants";
 import {
+  PERSONAL_MODE,
+  PERSONAL_USERNAME,
+  PUBLIC_PIN_REPOSITORIES,
+} from "../../personal";
+import {
   useIsAuthenticated,
   usePrivateAccess,
   useUserId,
@@ -39,7 +44,8 @@ interface HomeScreenProps {
 export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
   const [isLoading, setIsLoading] = useState(false);
 
-  const userId = useUserId(DEMO_USER);
+  const upstreamUserId = useUserId(DEMO_USER);
+  const userId = PERSONAL_MODE ? PERSONAL_USERNAME : upstreamUserId;
   const privateAccess = usePrivateAccess();
   const isAuthenticated = useIsAuthenticated();
 
@@ -49,7 +55,11 @@ export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
 
   // for stages two and three
   const [cardOptions, setCardOptions] = useState(() =>
-    getDefaultCardOptions(userId, selectedCard),
+    getDefaultCardOptions(
+      userId,
+      selectedCard,
+      PERSONAL_MODE ? PUBLIC_PIN_REPOSITORIES[0] : undefined,
+    ),
   );
 
   const setCardOption = useCallback<
@@ -148,6 +158,9 @@ export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
   }, [stage]);
 
   useEffect(() => {
+    if (PERSONAL_MODE) {
+      return;
+    }
     // After requesting GitHub access, GitHub redirects back to the app with a
     // code parameter appended to the redirect URI (which carries mode=private|public).
     const url = new URL(window.location.href);
@@ -195,7 +208,7 @@ export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
               {STAGE_LABELS[stage].title}
             </h1>
             <div>
-              {stage === 0 && isAuthenticated ? (
+              {!PERSONAL_MODE && stage === 0 && isAuthenticated ? (
                 <div>
                   <p>
                     You are logged in as{" "}
@@ -224,9 +237,15 @@ export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
               ) : (
                 STAGE_LABELS[stage].description
               )}
+              {PERSONAL_MODE && stage !== 4 && (
+                <p className="mt-2">
+                  Theme and layout previews use sample data. Finished cards use
+                  public data for <strong>{userId}</strong>.
+                </p>
+              )}
             </div>
           </div>
-          {stage === 0 && (
+          {!PERSONAL_MODE && stage === 0 && (
             <LoginStage
               onContinueAsGuest={() => {
                 setStage(1);
@@ -266,9 +285,11 @@ export function HomeScreen({ stage, setStage }: HomeScreenProps): JSX.Element {
               theme={theme}
               card={themeBuilder}
               guestHint={
-                isAuthenticated
-                  ? null
-                  : `Replace the sample ${cardDescriptor.guestHint} with your own after copying your Markdown or URL!`
+                PERSONAL_MODE
+                  ? "GitHub may cache the image in your README."
+                  : isAuthenticated
+                    ? null
+                    : `Replace the sample ${cardDescriptor.guestHint} with your own after copying your Markdown or URL!`
               }
             />
           )}

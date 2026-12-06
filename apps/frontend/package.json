@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:personal": "PUBLIC_STATS_DISPLAY_WORKER=true astro build",
     "preview": "astro preview",
     "test": "vitest",
     "test:e2e": "playwright test",

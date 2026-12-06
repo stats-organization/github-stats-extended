@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { JSX, Ref, RefCallback } from "react";
 
 import { setShouldMock } from "../../../axios-override.js";
+import { DEMO_REPO, DEMO_USER } from "../../../constants.js";
+import { PERSONAL_MODE } from "../../../personal.js";
 import {
   useIsAuthenticated,
   useUserToken,
@@ -50,7 +52,7 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
 
   // provide shouldMock to non-react code in axios-override.js
   useEffect(() => {
-    setShouldMock(stage === 0 || !isAuthenticated);
+    setShouldMock(PERSONAL_MODE || stage === 0 || !isAuthenticated);
   }, [isAuthenticated, stage]);
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
     const loadSvg = async () => {
       const config: Record<string, string | undefined> = {
         FETCH_MULTI_PAGE_STARS: "10",
-        PAT_1: userToken as string, // even if it's null, core's retryer.js needs at least one PAT entry to run
+        PAT_1: PERSONAL_MODE ? "sample-data" : (userToken as string),
       };
 
       loadConfigFromEnv(config);
@@ -68,12 +70,37 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
 
       let body: string;
 
-      if (isAuthenticated && (!userToken || userToken === "placeholderPAT")) {
+      if (
+        !PERSONAL_MODE &&
+        isAuthenticated &&
+        (!userToken || userToken === "placeholderPAT")
+      ) {
         // waiting for backend call to private-access
         return;
       }
 
-      if (stage === 4 && !isAuthenticated) {
+      if (PERSONAL_MODE && stage === 4) {
+        const response = await fetch(url, {
+          redirect: "error",
+          credentials: "omit",
+        });
+        if (
+          !response.headers.get("Content-Type")?.startsWith("image/svg+xml")
+        ) {
+          throw new Error("The card did not return an SVG.");
+        }
+        body = await response.text();
+      } else if (PERSONAL_MODE) {
+        const preview = new URL(url);
+        preview.searchParams.set("username", DEMO_USER);
+        if (preview.pathname === "/api/pin") {
+          preview.searchParams.set("repo", DEMO_REPO);
+        }
+        if (preview.pathname === "/api") {
+          preview.searchParams.set("hide_rank", "true");
+        }
+        body = (await renderCard(preview.href)).content;
+      } else if (stage === 4 && !isAuthenticated) {
         const res = await axios.get<string>(url);
         if (res.status >= 300) {
           console.error("failed to fetch SVG");
@@ -90,7 +117,15 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
       setSvg(body);
       setLoaded(true);
     };
-    void loadSvg();
+    void loadSvg().catch((error: unknown) => {
+      if (isCurrent) {
+        setSvg(null);
+        setLoaded(true);
+      }
+      if (!PERSONAL_MODE) {
+        console.error(error);
+      }
+    });
 
     return () => {
       isCurrent = false;
@@ -129,6 +164,10 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
         <div key="skeleton" className="skeleton h-[245px] w-full" />
       </div>
     );
+  }
+
+  if (svg === null) {
+    return <p>Card preview unavailable.</p>;
   }
 
   // Render a container div for the shadow DOM

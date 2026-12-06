@@ -4,6 +4,7 @@ import { Provider, useDispatch } from "react-redux";
 import { ToastContainer, toast } from "react-toastify";
 
 import { clearAxiosCache } from "../axios-override";
+import { PERSONAL_MODE } from "../personal";
 import {
   useIsAuthenticated,
   useUserKey,
@@ -56,7 +57,8 @@ const showError = (event: ErrorEvent | PromiseRejectionEvent): void => {
   });
 };
 
-const STAGE_TITLES = STAGE_LABELS.map((it) => it.shortTitle);
+const FIRST_STAGE = PERSONAL_MODE ? 1 : 0;
+const STAGE_TITLES = STAGE_LABELS.slice(FIRST_STAGE).map((it) => it.shortTitle);
 
 function WizardApp(): JSX.Element {
   const userKey = useUserKey();
@@ -64,7 +66,9 @@ function WizardApp(): JSX.Element {
   const isAuthenticated = useIsAuthenticated();
   const isDark = useIsDarkTheme();
 
-  const [stage, setStage] = useState<StageIndex>(isAuthenticated ? 1 : 0);
+  const [stage, setStage] = useState<StageIndex>(
+    PERSONAL_MODE || isAuthenticated ? 1 : 0,
+  );
 
   const dispatch = useDispatch();
 
@@ -103,6 +107,9 @@ function WizardApp(): JSX.Element {
   }
 
   useEffect(() => {
+    if (PERSONAL_MODE) {
+      return;
+    }
     async function getPrivateAccess() {
       if (userKey && userKey.length > 0) {
         const userAccess = await getUserMetadata(userKey);
@@ -120,9 +127,9 @@ function WizardApp(): JSX.Element {
     <div className="flex flex-col">
       <ProgressBar
         items={STAGE_TITLES}
-        currItemIndex={stage}
+        currItemIndex={stage - FIRST_STAGE}
         onItemClick={(itemIndex) => {
-          setStage(itemIndex as StageIndex);
+          setStage((itemIndex + FIRST_STAGE) as StageIndex);
         }}
       />
       <section className="bg-base-100 text-base-content flex-grow">
