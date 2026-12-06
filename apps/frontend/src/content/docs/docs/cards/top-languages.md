@@ -34,7 +34,7 @@ You can customize the appearance and behavior of the top languages card using th
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------- |
 | `hide`                          | Hides the [specified languages](#hide-individual-languages) from card.                                                                                                                          | string (comma-separated values) | `null`                                              |
 | `hide_title`                    | Hides the title of your card.                                                                                                                                                                   | boolean                         | `false`                                             |
-| `layout`                        | Switches between five available layouts `normal` & `compact` & `donut` & `donut-vertical` & `pie`.                                                                                              | enum                            | `normal`                                            |
+| `layout`                        | Switches between six available layouts `normal` & `minimal` & `compact` & `donut` & `donut-vertical` & `pie`.                                                                                   | enum                            | `normal`                                            |
 | `card_width`                    | Sets the card's width manually.                                                                                                                                                                 | number                          | `300`                                               |
 | `langs_count`                   | Shows more languages on the card, between 1-20.                                                                                                                                                 | integer                         | `5` for `normal` and `donut`, `6` for other layouts |
 | `exclude_repo`                  | Excludes specified repositories.                                                                                                                                                                | string (comma-separated values) | `null`                                              |
@@ -53,6 +53,8 @@ You can customize the appearance and behavior of the top languages card using th
 :::caution[Warning]
 Language names and custom title should be URI-escaped, as specified in [Percent Encoding](https://en.wikipedia.org/wiki/Percent-encoding) (i.e: `c++` should become `c%2B%2B`, `jupyter notebook` should become `jupyter%20notebook`, `Most Used Languages` should become `Most%20Used%20Languages`, etc.) You can use [urlencoder.org](https://www.urlencoder.org/) to help you do this automatically.
 :::
+
+With `layout=minimal`, the segmented bar has a single-row legend. Labels that do not fit are counted in a `+N` indicator, so adding languages does not make the card taller.
 
 ## Language stats algorithm
 
