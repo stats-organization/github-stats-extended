@@ -173,6 +173,19 @@ describe("FetchTopLanguages", () => {
     expect(loggerErrorSpy).toHaveBeenCalledOnce();
   });
 
+  it("should not HTML-encode the error message", async () => {
+    nock("https://api.github.com")
+      .post("/graphql")
+      .reply(200, {
+        errors: [{ message: `Field 'user' can't be "<null>" & more` }],
+      });
+
+    await expect(fetchTopLanguages("anuraghazra")).rejects.toHaveProperty(
+      "message",
+      `Field 'user' can't be "<null>" & more`,
+    );
+  });
+
   it("should throw error with specific message when error does not contain message property", async () => {
     nock("https://api.github.com")
       .post("/graphql")

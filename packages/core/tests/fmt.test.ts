@@ -110,6 +110,6 @@ describe("Test fmt.js", () => {
       3,
     );
     expect(multiLineText).toHaveLength(3);
-    expect(multiLineText[0]).toHaveLength(11 * 8); // &#xxxxx; x 8
+    expect(multiLineText[0]).toHaveLength(11);
   });
 });
