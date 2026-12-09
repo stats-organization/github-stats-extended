@@ -12,4 +12,10 @@ describe("Test html.js", () => {
   it("should handle empty strings", () => {
     expect(encodeHTML("")).toBe("");
   });
+
+  it("should securely encode tags and quotes followed by hash to prevent XSS bypass", () => {
+    expect(encodeHTML("<#script>alert(1)</#script>")).toBe(
+      "&#60;#script&#62;alert(1)&#60;/#script&#62;",
+    );
+  });
 });

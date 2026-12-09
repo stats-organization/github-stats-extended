@@ -381,6 +381,28 @@ describe("Test fetchStats", () => {
     );
   });
 
+  it("should not HTML-encode the stats query error message", async () => {
+    const message = `Field 'user' can't be "<null>" & more`;
+    nock.cleanAll();
+    nock("https://api.github.com")
+      .persist()
+      .post("/graphql")
+      .reply(async (request: Request) => {
+        const req = (await request.json()) as { query: string };
+        return [
+          200,
+          req.query.includes("totalCommitContributions")
+            ? { data: null, errors: [{ message }] }
+            : data_repo,
+        ];
+      });
+
+    await expect(fetchStats("anuraghazra")).rejects.toHaveProperty(
+      "message",
+      message,
+    );
+  });
+
   it("should fetch total commits", async () => {
     nock("https://api.github.com")
       .get("/search/commits?per_page=1&q=author:anuraghazra")
