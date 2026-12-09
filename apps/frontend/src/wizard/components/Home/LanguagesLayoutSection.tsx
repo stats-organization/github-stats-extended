@@ -45,6 +45,7 @@ const options: Array<SelectOption> = [
     disabled: false,
     value: "hide_progress",
   },
+  { id: 7, label: "Minimal", disabled: false, value: "minimal" },
 ];
 
 interface LanguagesLayoutSectionProps {
