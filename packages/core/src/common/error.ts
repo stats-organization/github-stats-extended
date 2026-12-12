@@ -11,6 +11,8 @@ const TRY_AGAIN_LATER = "Please try again later";
 const SECONDARY_ERROR_MESSAGES = {
   MAX_RETRY:
     "You can deploy own instance or wait until public will be no longer limited",
+  BAD_CREDENTIALS:
+    "Please log in again at github-stats-extended.vercel.app/frontend",
   NO_TOKENS:
     "Please add an env variable called PAT_1 with your GitHub API token in vercel",
   USER_NOT_FOUND: "Make sure the provided username is not an organization",
@@ -44,6 +46,7 @@ class CustomError extends Error {
   }
 
   static MAX_RETRY = "MAX_RETRY";
+  static BAD_CREDENTIALS = "BAD_CREDENTIALS";
   static NO_TOKENS = "NO_TOKENS";
   static USER_NOT_FOUND = "USER_NOT_FOUND";
   static GRAPHQL_ERROR = "GRAPHQL_ERROR";
