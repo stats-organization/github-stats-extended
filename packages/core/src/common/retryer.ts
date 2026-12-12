@@ -120,7 +120,6 @@ const retryer = async <TData = unknown, TVariables = Record<string, unknown>>(
       if (!isRateLimited) {
         return response;
       }
-      hasRateLimited = true;
       logger.log(`${currentPAT.name} Failed due to rate limiting`);
     } catch (err) {
       const e = err as { response?: FetcherResponse<TData> };
