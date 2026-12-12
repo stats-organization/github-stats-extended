@@ -91,8 +91,7 @@ const retryer = async <TData = unknown, TVariables = Record<string, unknown>>(
   }
   const startPAT = getRandomInt(PATs.length);
   let temporaryFailures = 0;
-  let hasBadCredentials = false;
-  let hasRateLimited = false;
+  let badCredentials = false;
 
   for (let attempt = 0; attempt - temporaryFailures < PATs.length; attempt++) {
     const currentPAT =
@@ -151,14 +150,14 @@ const retryer = async <TData = unknown, TVariables = Record<string, unknown>>(
         // HTTP error with a response → return it for caller-side handling
         return e.response;
       }
-      hasBadCredentials = true;
+      badCredentials = true;
       logger.log(`${currentPAT.name} Failed due to bad credentials`);
     }
   }
 
-  if (hasBadCredentials && !hasRateLimited) {
+  if (badCredentials && pat) {
     throw new CustomError(
-      "GitHub API token is invalid or expired",
+      "GitHub access token is invalid or expired.",
       CustomError.BAD_CREDENTIALS,
     );
   }

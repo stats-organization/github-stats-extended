@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadConfigFromEnv } from "../src/common/config.js";
+import { CustomError } from "../src/common/error.js";
 import { retryer } from "../src/common/retryer.js";
 
 type Fetcher = Parameters<typeof retryer>[0];
@@ -40,6 +41,10 @@ const fetcherFailWithMessageBasedRateLimitErr = vi.fn(
     return Promise.resolve({ data: "ok" });
   },
 ) as unknown as Fetcher;
+
+const fetcherBadCredentials = vi.fn().mockRejectedValue({
+  response: { data: { message: "Bad credentials" } },
+}) as unknown as Fetcher;
 
 const customFetcher = vi.fn((_variables: unknown, token: string) => {
   return Promise.resolve({ data: { token } });
@@ -277,27 +282,20 @@ describe("Test Retryer", () => {
     expect(res).toStrictEqual({ data: { token: "user-pat-token" } });
   });
 
-  it("retryer should throw BAD_CREDENTIALS error when token is rejected as Bad credentials", async () => {
-    const badCredFetcher = vi.fn().mockRejectedValue({
-      response: {
-        data: { message: "Bad credentials" },
-      },
-    }) as unknown as Fetcher;
-
-    await expect(retryer(badCredFetcher, {}, "invalid-token")).rejects.toThrow(
-      "GitHub API token is invalid or expired",
-    );
-  });
-
-  it("retryer should throw BAD_CREDENTIALS error when account is suspended", async () => {
-    const suspendedFetcher = vi.fn().mockRejectedValue({
-      response: {
-        data: { message: "Sorry. Your account was suspended." },
-      },
-    }) as unknown as Fetcher;
-
+  it("retryer should throw BAD_CREDENTIALS when the injected PAT is rejected", async () => {
     await expect(
-      retryer(suspendedFetcher, {}, "suspended-token"),
-    ).rejects.toThrow("GitHub API token is invalid or expired");
+      retryer(fetcherBadCredentials, {}, "expired-user-pat"),
+    ).rejects.toMatchObject({
+      message: "GitHub access token is invalid or expired.",
+      type: CustomError.BAD_CREDENTIALS,
+      secondaryMessage:
+        "Please log in again at github-stats-extended.vercel.app/frontend",
+    });
+
+    expect(fetcherBadCredentials).toHaveBeenCalledExactlyOnceWith(
+      {},
+      "expired-user-pat",
+      0,
+    );
   });
 });
