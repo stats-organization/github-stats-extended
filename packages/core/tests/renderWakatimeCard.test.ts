@@ -18,6 +18,30 @@ describe("Test Render WakaTime Card", () => {
     expect(card).toMatchSnapshot();
   });
 
+  it("should render editor stats when graph is editor", () => {
+    document.body.innerHTML = renderWakatimeCard(wakaTimeData.data, {
+      graph: "editor",
+    });
+
+    expect(screen.getByTestId("VS Code")).toBeInTheDocument();
+  });
+
+  it("should render category stats when graph is category", () => {
+    document.body.innerHTML = renderWakatimeCard(wakaTimeData.data, {
+      graph: "category",
+    });
+
+    expect(screen.getByTestId("Coding")).toBeInTheDocument();
+  });
+
+  it("should render operating system stats when graph is os", () => {
+    document.body.innerHTML = renderWakatimeCard(wakaTimeData.data, {
+      graph: "os",
+    });
+
+    expect(screen.getByTestId("Mac")).toBeInTheDocument();
+  });
+
   it("should render correctly with compact layout when langs_count is set", () => {
     const card = renderWakatimeCard(wakaTimeData.data, {
       layout: "compact",

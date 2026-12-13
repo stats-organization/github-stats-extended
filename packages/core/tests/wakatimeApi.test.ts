@@ -27,4 +27,14 @@ describe("wakatime API", () => {
 
     expect(result).toMatchSnapshot();
   });
+
+  it("should pass the graph parameter to the WakaTime card renderer", async () => {
+    const result = await wakatimeApi({
+      username: "user",
+      graph: "editor",
+    } as unknown as Parameters<typeof wakatimeApi>[0]);
+
+    expect(result.status).toBe("success");
+    expect(result.content).toContain("VS Code");
+  });
 });

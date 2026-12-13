@@ -24,14 +24,15 @@ You can customize the appearance and behavior of the WakaTime card using the [co
 
 | Name                 | Description                                                                                                                                                | Type                            | Default value    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
-| `hide`               | Hides the languages specified from the card.                                                                                                               | string (comma-separated values) | `null`           |
+| `hide`               | Hides the specified items from the selected graph.                                                                                                         | string (comma-separated values) | `null`           |
 | `hide_title`         | Hides the title of your card.                                                                                                                              | boolean                         | `false`          |
 | `card_width`         | Sets the card's width manually.                                                                                                                            | number                          | `495`            |
 | `line_height`        | Sets the line height between text.                                                                                                                         | integer                         | `25`             |
 | `hide_progress`      | Hides the progress bar and percentage.                                                                                                                     | boolean                         | `false`          |
 | `custom_title`       | Sets a custom title for the card.                                                                                                                          | string                          | `WakaTime Stats` |
 | `layout`             | Switches between two available layouts `default` & `compact`.                                                                                              | enum                            | `default`        |
-| `langs_count`        | Limits the number of languages on the card, defaults to all reported languages.                                                                            | integer                         | `null`           |
+| `langs_count`        | Limits the number of items on the selected graph, defaults to all reported items.                                                                          | integer                         | `null`           |
+| `graph`              | Selects stats to display: `language`, `editor`, `category`, or `os`.                                                                                        | enum                            | `language`       |
 | `api_domain`         | Sets a custom API domain for the card, e.g. to use services like [Hakatime](https://github.com/mujx/hakatime) or [Wakapi](https://github.com/muety/wakapi) | string                          | `wakatime.com`   |
 | `display_format`     | Sets the WakaTime stats display format. Choose `time` to display time-based stats or `percent` to show percentages.                                        | enum                            | `time`           |
 | `disable_animations` | Disables all animations in the card.                                                                                                                       | boolean                         | `false`          |
@@ -49,3 +50,11 @@ Custom title should be URI-escaped, as specified in [Percent Encoding](https://e
 ### Compact layout
 
 ![Alan's WakaTime stats](/api/wakatime?username=alan&layout=compact)
+
+### Editors, categories, and operating systems
+
+![Alan's WakaTime editor stats](/api/wakatime?username=alan&graph=editor)
+
+![Alan's WakaTime category stats](/api/wakatime?username=alan&graph=category)
+
+![Alan's WakaTime operating system stats](/api/wakatime?username=alan&graph=os)

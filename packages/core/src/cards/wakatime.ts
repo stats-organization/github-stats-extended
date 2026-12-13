@@ -5,7 +5,7 @@ import { encodeHTML } from "../common/html.js";
 import { getLanguageColor } from "../common/languageColors.js";
 import { clampValue, lowercaseTrim } from "../common/ops.js";
 import { createProgressNode, flexLayout } from "../common/render.js";
-import type { WakaTimeData, WakaTimeLang } from "../fetchers/types.js";
+import type { WakaTimeData } from "../fetchers/types.js";
 import { wakatimeCardLocales } from "../translations.js";
 
 import type { CommonCardOptions } from "./options.js";
@@ -21,6 +21,8 @@ const TOTAL_TEXT_WIDTH = 275;
 
 type WakaTimeLayout = "compact" | "normal";
 type DisplayFormat = "time" | "percent";
+type WakaTimeGraph = "language" | "editor" | "category" | "os";
+type WakaTimeItem = WakaTimeData["languages"][number];
 
 interface WakaTimeOptions extends CommonCardOptions {
   locale: string;
@@ -34,6 +36,7 @@ interface WakaTimeOptions extends CommonCardOptions {
   langs_count: number;
   display_format: DisplayFormat;
   disable_animations: boolean;
+  graph: WakaTimeGraph;
 }
 
 /**
@@ -50,42 +53,42 @@ const noCodingActivityNode = ({ text }: { text: string }): string => {
 };
 
 /**
- * Format language value.
+ * Format a WakaTime item value.
  *
  * @param args The function arguments.
- * @param args.lang The language object.
- * @param args.display_format The display format of the language node.
- * @returns The formatted language value.
+ * @param args.item The WakaTime item.
+ * @param args.display_format The display format of the item node.
+ * @returns The formatted item value.
  */
-const formatLanguageValue = ({
+const formatItemValue = ({
   display_format,
-  lang,
+  item,
 }: {
   display_format: DisplayFormat;
-  lang: WakaTimeLang;
+  item: WakaTimeItem;
 }): string => {
   return display_format === "percent"
-    ? `${lang.percent.toFixed(2)} %`
-    : lang.text;
+    ? `${item.percent.toFixed(2)} %`
+    : item.text;
 };
 
 /**
- * Create compact WakaTime layout.
+ * Create a compact WakaTime item node.
  *
  * @param args The function arguments.
- * @param args.lang The languages array.
- * @param args.x The x position of the language node.
- * @param args.y The y position of the language node.
- * @param args.display_format The display format of the language node.
- * @returns The compact layout language SVG node.
+ * @param args.item The WakaTime item.
+ * @param args.x The x position of the item node.
+ * @param args.y The y position of the item node.
+ * @param args.display_format The display format of the item node.
+ * @returns The compact layout item SVG node.
  */
-const createCompactLangNode = ({
-  lang,
+const createCompactItemNode = ({
+  item,
   x,
   y,
   display_format,
 }: {
-  lang: WakaTimeLang;
+  item: WakaTimeItem;
   x: number;
   y: number;
   display_format: DisplayFormat;
@@ -97,36 +100,36 @@ const createCompactLangNode = ({
     throw new Error(`Invalid y: "${y}"`);
   }
 
-  const color = getLanguageColor(lang.name);
-  const value = formatLanguageValue({ display_format, lang });
+  const color = getLanguageColor(item.name);
+  const value = formatItemValue({ display_format, item });
 
   return `
     <g transform="translate(${x}, ${y})">
       <circle cx="5" cy="6" r="5" fill="${color}" />
       <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        ${encodeHTML(lang.name)} - ${encodeHTML(value)}
+        ${encodeHTML(item.name)} - ${encodeHTML(value)}
       </text>
     </g>
   `;
 };
 
 /**
- * Create WakaTime language text node item.
+ * Create WakaTime text nodes for compact layout items.
  *
  * @param args The function arguments.
- * @param args.langs The language objects.
- * @param args.y The y position of the language node.
- * @param args.display_format The display format of the language node.
+ * @param args.items The WakaTime items.
+ * @param args.y The y position of the item nodes.
+ * @param args.display_format The display format of the item nodes.
  * @param args.card_width Width in px of the card.
- * @returns The language text node items.
+ * @returns The item text nodes.
  */
-const createLanguageTextNode = ({
-  langs,
+const createItemTextNodes = ({
+  items,
   y,
   display_format,
   card_width,
 }: {
-  langs: Array<WakaTimeLang>;
+  items: Array<WakaTimeItem>;
   y: number;
   display_format: DisplayFormat;
   card_width: number;
@@ -136,10 +139,10 @@ const createLanguageTextNode = ({
   const rightOffset = (card_width - DEFAULT_CARD_WIDTH) / 2;
   const RIGHT_X = RIGHT_X_BASE + rightOffset;
 
-  return langs.map((lang, index) => {
+  return items.map((item, index) => {
     const isLeft = index % 2 === 0;
-    return createCompactLangNode({
-      lang,
+    return createCompactItemNode({
+      item,
       x: isLeft ? LEFT_X : RIGHT_X,
       y: y + DEFAULT_LINE_HEIGHT * Math.floor(index / 2),
       display_format,
@@ -209,19 +212,15 @@ const createTextNode = ({
 };
 
 /**
- * Recalculating percentages so that, compact layout's progress bar does not break when
- * hiding languages.
+ * Recalculate percentages so the progress bar stays correct after hiding items.
  *
- * @param languages The languages array.
+ * @param items The WakaTime items.
  */
-const recalculatePercentages = (languages: Array<WakaTimeLang>): void => {
-  const totalSum = languages.reduce(
-    (totalSum, language) => totalSum + language.percent,
-    0,
-  );
+const recalculatePercentages = (items: Array<WakaTimeItem>): void => {
+  const totalSum = items.reduce((totalSum, item) => totalSum + item.percent, 0);
   const weight = +(100 / totalSum).toFixed(2);
-  languages.forEach((language) => {
-    language.percent = +(language.percent * weight).toFixed(2);
+  items.forEach((item) => {
+    item.percent = +(item.percent * weight).toFixed(2);
   });
 };
 
@@ -289,7 +288,7 @@ const renderWakatimeCard = (
   stats: Partial<WakaTimeData> = {},
   options: Partial<WakaTimeOptions> = { hide: [] },
 ): string => {
-  let { languages = [] } = stats;
+  let items: Array<WakaTimeItem>;
   const {
     hide_title = false,
     hide_border = false,
@@ -300,26 +299,42 @@ const renderWakatimeCard = (
     custom_title,
     locale,
     layout,
-    langs_count = languages.length,
+    langs_count,
     border_radius,
     display_format = "time",
     disable_animations,
+    graph = "language",
   } = options;
+
+  switch (graph) {
+    case "editor":
+      items = stats.editors ?? [];
+      break;
+    case "category":
+      items = stats.categories ?? [];
+      break;
+    case "os":
+      items = stats.operating_systems ?? [];
+      break;
+    default:
+      items = stats.languages ?? [];
+      break;
+  }
 
   const normalizedWidth = normalizeCardWidth({ value: card_width, layout });
 
-  const shouldHideLangs = Array.isArray(hide) && hide.length > 0;
-  if (shouldHideLangs) {
-    const languagesToHide = new Set(hide.map((lang) => lowercaseTrim(lang)));
-    languages = languages.filter(
-      (lang) => !languagesToHide.has(lowercaseTrim(lang.name)),
-    );
+  const shouldHideItems = Array.isArray(hide) && hide.length > 0;
+  if (shouldHideItems) {
+    const itemsToHide = new Set(hide.map((item) => lowercaseTrim(item)));
+    items = items.filter((item) => !itemsToHide.has(lowercaseTrim(item.name)));
   }
+
+  const itemCount = langs_count ?? items.length;
 
   // Since the percentages are sorted in descending order, we can just
   // slice from the beginning without sorting.
-  languages = languages.slice(0, langs_count);
-  recalculatePercentages(languages);
+  items = items.slice(0, itemCount);
+  recalculatePercentages(items);
 
   const i18n = new I18n({
     locale,
@@ -328,36 +343,34 @@ const renderWakatimeCard = (
 
   const lheight = parseInt(String(line_height), 10);
 
-  const langsCount = clampValue(langs_count, 1, langs_count);
+  const itemsCount = clampValue(itemCount, 1, itemCount);
 
   const { lightColors, darkColors } = getLightDarkColors(options);
 
-  const filteredLanguages = languages
-    .filter((language) => language.hours || language.minutes)
-    .slice(0, langsCount);
+  const filteredItems = items
+    .filter((item) => item.hours || item.minutes)
+    .slice(0, itemsCount);
 
   // Calculate the card height depending on how many items there are
   // but if rank circle is visible clamp the minimum height to `150`
-  let height = Math.max(45 + (filteredLanguages.length + 1) * lheight, 150);
+  let height = Math.max(45 + (filteredItems.length + 1) * lheight, 150);
 
   let finalLayout: string;
 
   // RENDER COMPACT LAYOUT
   if (layout === "compact") {
     const width = normalizedWidth - 5;
-    height =
-      90 + Math.round(filteredLanguages.length / 2) * DEFAULT_LINE_HEIGHT;
+    height = 90 + Math.round(filteredItems.length / 2) * DEFAULT_LINE_HEIGHT;
 
-    // progressOffset holds the previous language's width and used to offset the next language
+    // progressOffset holds the previous item's width and offsets the next item.
     // so that we can stack them one after another, like this: [--][----][---]
     let progressOffset = 0;
-    const compactProgressBar = filteredLanguages
-      .map((language) => {
+    const compactProgressBar = filteredItems
+      .map((item) => {
         const progress =
-          ((width - COMPACT_LAYOUT_PROGRESSBAR_PADDING) * language.percent) /
-          100;
+          ((width - COMPACT_LAYOUT_PROGRESSBAR_PADDING) * item.percent) / 100;
 
-        const languageColor = getLanguageColor(language.name);
+        const itemColor = getLanguageColor(item.name);
 
         const output = `
           <rect
@@ -367,7 +380,7 @@ const renderWakatimeCard = (
             y="0"
             width="${progress}"
             height="8"
-            fill="${languageColor}"
+            fill="${itemColor}"
           />
         `;
         progressOffset += progress;
@@ -381,10 +394,10 @@ const renderWakatimeCard = (
       </mask>
       ${compactProgressBar}
       ${
-        filteredLanguages.length
-          ? createLanguageTextNode({
+        filteredItems.length
+          ? createItemTextNodes({
               y: 25,
-              langs: filteredLanguages,
+              items: filteredItems,
               display_format,
               card_width: normalizedWidth,
             }).join("")
@@ -399,14 +412,14 @@ const renderWakatimeCard = (
     `;
   } else {
     finalLayout = flexLayout({
-      items: filteredLanguages.length
-        ? filteredLanguages.map((language, index) => {
+      items: filteredItems.length
+        ? filteredItems.map((item, index) => {
             return createTextNode({
-              id: language.name,
-              label: language.name,
-              value: formatLanguageValue({ display_format, lang: language }),
+              id: item.name,
+              label: item.name,
+              value: formatItemValue({ display_format, item }),
               index,
-              percent: language.percent,
+              percent: item.percent,
               hideProgress: hide_progress,
               progressBarWidth: normalizedWidth - TOTAL_TEXT_WIDTH,
             });
