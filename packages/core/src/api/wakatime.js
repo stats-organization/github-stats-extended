@@ -27,6 +27,7 @@ export default async ({
   border_radius,
   display_format,
   disable_animations,
+  graph,
   ...remainingParams
 }) => {
   const colorParams = pickColorParams(remainingParams);
@@ -85,6 +86,7 @@ export default async ({
         langs_count,
         display_format,
         disable_animations: parseBoolean(disable_animations),
+        graph,
       }),
     };
   } catch (err) {
