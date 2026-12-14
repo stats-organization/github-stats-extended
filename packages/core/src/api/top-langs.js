@@ -74,7 +74,14 @@ export default async (
 
   if (
     layout !== undefined &&
-    !["compact", "normal", "donut", "donut-vertical", "pie"].includes(layout)
+    ![
+      "compact",
+      "minimal",
+      "normal",
+      "donut",
+      "donut-vertical",
+      "pie",
+    ].includes(layout)
   ) {
     return {
       status: "error - permanent",

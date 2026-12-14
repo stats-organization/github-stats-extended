@@ -373,6 +373,32 @@ describe("Test renderTopLanguages helper functions", () => {
 });
 
 describe("Test renderTopLanguages", () => {
+  it("keeps the minimal legend on one row without dropping bar segments", () => {
+    const manyLangs = Object.fromEntries(
+      Array.from({ length: 8 }, (_, i) => [
+        `Language${i}`,
+        { ...langs.HTML, name: `Language${i}` },
+      ]),
+    );
+    document.body.innerHTML = renderTopLanguages(langs, {
+      layout: "minimal",
+      card_width: 280,
+    });
+    const height = document.querySelector("svg")?.getAttribute("height");
+    document.body.innerHTML = renderTopLanguages(manyLangs, {
+      layout: "minimal",
+      langs_count: 8,
+      card_width: 280,
+    });
+    expect(document.querySelector("svg")).toHaveAttribute("height", height);
+    expect(screen.getAllByTestId("lang-progress")).toHaveLength(8);
+    const shown = screen.getAllByTestId("lang-name").length;
+    expect(shown).toBeLessThan(8);
+    expect(screen.getByText(`+${8 - shown}`)).toBeInTheDocument();
+    document.body.innerHTML = renderTopLanguages({}, { layout: "minimal" });
+    expect(document.querySelector("svg")).toHaveAttribute("height", height);
+  });
+
   it("should render correctly", () => {
     document.body.innerHTML = renderTopLanguages(langs);
 
@@ -898,7 +924,14 @@ describe("test renderTopLanguages with languages missing a color", () => {
     Text: { color: null, name: "Text", size: 100, count: 1 },
   } satisfies TopLangData;
 
-  it.each(["normal", "compact", "donut", "donut-vertical", "pie"] as const)(
+  it.each([
+    "normal",
+    "compact",
+    "minimal",
+    "donut",
+    "donut-vertical",
+    "pie",
+  ] as const)(
     "should render the %s layout using the default color",
     (layout) => {
       expect(() =>

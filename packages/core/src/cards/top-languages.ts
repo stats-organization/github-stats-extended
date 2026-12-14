@@ -27,7 +27,8 @@ const DONUT_LAYOUT_DEFAULT_LANGS_COUNT = 5;
 const PIE_LAYOUT_DEFAULT_LANGS_COUNT = 6;
 const DONUT_VERTICAL_LAYOUT_DEFAULT_LANGS_COUNT = 6;
 
-type TopLangLayout = "compact" | "normal" | "donut" | "donut-vertical" | "pie";
+type TopLangLayout =
+  "minimal" | "compact" | "normal" | "donut" | "donut-vertical" | "pie";
 
 interface TopLangOptions extends CommonCardOptions {
   locale: string;
@@ -367,21 +368,56 @@ const createCompactLangNode = ({
  * @param props.hideProgress Whether to hide percentage.
  * @param props.hideValues Whether to hide stats values.
  * @param props.statsFormat Stats format
+ * @param props.inlineWidth Available width for a single-row legend.
  * @returns Programming languages SVG node.
  */
 const createLanguageTextNode = ({
+  inlineWidth,
   langs,
   totalSize,
   hideProgress,
   hideValues,
   statsFormat,
 }: {
+  inlineWidth?: number | undefined;
   langs: Array<Lang>;
   totalSize: number;
   hideProgress?: boolean | undefined;
   hideValues?: boolean | undefined;
   statsFormat?: string | undefined;
 }): string => {
+  if (inlineWidth !== undefined) {
+    let x = 0;
+    const items: Array<string> = [];
+    for (const [index, lang] of langs.entries()) {
+      const value =
+        hideProgress || hideValues
+          ? ""
+          : getDisplayValue(
+              lang.size,
+              (lang.size / totalSize) * 100,
+              statsFormat ?? "percentages",
+            );
+      const itemWidth = 15 + measureText(`${lang.name} ${value}`, 11);
+      const remaining = langs.length - index - 1;
+      const reserve = remaining > 0 ? 12 + measureText(`+${remaining}`, 11) : 0;
+      if (x + itemWidth + reserve > inlineWidth) {
+        const names = langs
+          .slice(index)
+          .map((item) => item.name)
+          .join(", ");
+        items.push(
+          `<g transform="translate(${x}, 0)"><title>${encodeHTML(names)}</title><text y="10" class="lang-name">+${remaining + 1}</text></g>`,
+        );
+        break;
+      }
+      items.push(
+        `<g transform="translate(${x}, 0)">${createCompactLangNode({ lang, totalSize, hideProgress, hideValues, statsFormat, index })}</g>`,
+      );
+      x += itemWidth + 12;
+    }
+    return items.join("");
+  }
   const longestLang = getLongestLang(langs);
   const chunked = chunkArray(langs, langs.length / 2);
   const layouts = chunked.map((array) => {
@@ -492,6 +528,7 @@ const renderNormalLayout = (
  * @param hideProgress Whether to hide progress bar.
  * @param statsFormat Stats format.
  * @param hideValues Whether to hide stats values.
+ * @param inlineLegend Whether to fit the legend on one row.
  * @returns Compact layout card SVG object.
  */
 const renderCompactLayout = (
@@ -501,6 +538,7 @@ const renderCompactLayout = (
   hideProgress?: boolean,
   statsFormat = "percentages",
   hideValues?: boolean,
+  inlineLegend = false,
 ): string => {
   const paddingRight = 50;
   const offsetWidth = width - paddingRight;
@@ -546,6 +584,7 @@ const renderCompactLayout = (
   }
     <g transform="translate(0, ${hideProgress ? "0" : "25"})">
       ${createLanguageTextNode({
+        inlineWidth: inlineLegend ? offsetWidth : undefined,
         langs,
         totalSize: totalLanguageSize,
         hideProgress,
@@ -890,7 +929,7 @@ const getDefaultLanguagesCountByLayout = ({
   layout?: TopLangLayout | undefined;
   hide_progress?: boolean | undefined;
 }): number => {
-  if (layout === "compact" || hide_progress === true) {
+  if (layout === "compact" || layout === "minimal" || hide_progress === true) {
     return COMPACT_LAYOUT_DEFAULT_LANGS_COUNT;
   } else if (layout === "donut") {
     return DONUT_LAYOUT_DEFAULT_LANGS_COUNT;
@@ -954,7 +993,10 @@ const renderTopLanguages = (
 
   let finalLayout: string;
   if (langs.length === 0) {
-    height = COMPACT_LAYOUT_BASE_HEIGHT;
+    height =
+      layout === "minimal" && !hide_progress
+        ? calculateCompactLayoutHeight(1)
+        : COMPACT_LAYOUT_BASE_HEIGHT;
     finalLayout = noLanguagesDataNode({
       text: i18n.t("langcard.nodata"),
       layout,
@@ -975,9 +1017,14 @@ const renderTopLanguages = (
       stats_format,
       hide_values,
     );
-  } else if (layout === "compact" || hide_progress === true) {
+  } else if (
+    layout === "compact" ||
+    layout === "minimal" ||
+    hide_progress === true
+  ) {
     height =
-      calculateCompactLayoutHeight(langs.length) + (hide_progress ? -25 : 0);
+      calculateCompactLayoutHeight(layout === "minimal" ? 1 : langs.length) +
+      (hide_progress ? -25 : 0);
 
     finalLayout = renderCompactLayout(
       langs,
@@ -986,6 +1033,7 @@ const renderTopLanguages = (
       hide_progress,
       stats_format,
       hide_values,
+      layout === "minimal",
     );
   } else if (layout === "donut") {
     height = calculateDonutLayoutHeight(langs.length);
