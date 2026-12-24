@@ -133,7 +133,7 @@ const xssPayloads = [
 ];
 
 describe("XSS prevention - stats API", () => {
-  const apiParamNames = [
+  const apiParamNames: Array<keyof Parameters<typeof statsApi>[0]> = [
     "repo",
     "owner",
     "hide",
@@ -199,7 +199,7 @@ describe("XSS prevention - stats API", () => {
 
   it.each(xssPayloads)(
     "should prevent XSS via username (%s)",
-    async (_label, payload) => {
+    async (payload) => {
       const result = await statsApi({ username: payload });
 
       document.body.innerHTML = result.content;
@@ -210,7 +210,7 @@ describe("XSS prevention - stats API", () => {
 });
 
 describe("XSS prevention - top-langs API", () => {
-  const apiParamNames = [
+  const apiParamNames: Array<keyof Parameters<typeof topLangsApi>[0]> = [
     "hide",
     "hide_title",
     "hide_border",
@@ -268,7 +268,7 @@ describe("XSS prevention - top-langs API", () => {
 
   it.each(xssPayloads)(
     "should prevent XSS via username (%s)",
-    async (_label, payload) => {
+    async (payload) => {
       const result = await topLangsApi({ username: payload });
 
       document.body.innerHTML = result.content;
@@ -279,7 +279,7 @@ describe("XSS prevention - top-langs API", () => {
 });
 
 describe("XSS prevention - pin API", () => {
-  const apiParamNames = [
+  const apiParamNames: Array<keyof Parameters<typeof pinApi>[0]> = [
     "username",
     "hide_border",
     "title_color",
@@ -334,7 +334,7 @@ describe("XSS prevention - pin API", () => {
 
   it.each(xssPayloads)(
     "should prevent XSS via username (%s)",
-    async (_label, payload) => {
+    async (payload) => {
       const result = await pinApi({ repo: payload });
 
       document.body.innerHTML = result.content;
@@ -345,13 +345,12 @@ describe("XSS prevention - pin API", () => {
 });
 
 describe("XSS prevention - gist API", () => {
-  const apiParamNames = [
+  const apiParamNames: Array<keyof Parameters<typeof gistApi>[0]> = [
     "title_color",
     "icon_color",
     "text_color",
     "bg_color",
     "theme",
-    "locale",
     "border_radius",
     "border_color",
     "show_owner",
@@ -390,20 +389,17 @@ describe("XSS prevention - gist API", () => {
     },
   );
 
-  it.each(xssPayloads)(
-    "should prevent XSS via id (%s)",
-    async (_label, payload) => {
-      const result = await gistApi({ id: payload });
+  it.each(xssPayloads)("should prevent XSS via id (%s)", async (payload) => {
+    const result = await gistApi({ id: payload });
 
-      document.body.innerHTML = result.content;
-      const svg = document.querySelector("svg");
-      expect(svg?.querySelector("script")).toBeNull();
-    },
-  );
+    document.body.innerHTML = result.content;
+    const svg = document.querySelector("svg");
+    expect(svg?.querySelector("script")).toBeNull();
+  });
 });
 
 describe("XSS prevention - wakatime API", () => {
-  const apiParamNames = [
+  const apiParamNames: Array<keyof Parameters<typeof wakatimeApi>[0]> = [
     "title_color",
     "icon_color",
     "hide_border",
@@ -458,7 +454,7 @@ describe("XSS prevention - wakatime API", () => {
 
   it.each(xssPayloads)(
     "should prevent XSS via username (%s)",
-    async (_label, payload) => {
+    async (payload) => {
       const result = await wakatimeApi({ username: payload });
 
       document.body.innerHTML = result.content;
