@@ -5,12 +5,59 @@ import statsApi from "../src/api/index.js";
 import pinApi from "../src/api/pin.js";
 import topLangsApi from "../src/api/top-langs.js";
 import wakatimeApi from "../src/api/wakatime.js";
+import { parseBorderRadius } from "../src/common/ops.js";
 
 // Values containing characters outside the safe set /^[-\w/.,]+$/. These must be
 // rejected before any network request is made.
 const unsafeValues = ["user name", "user@evil.com", "a<b", "a?b", "a:b", "a&b"];
 
 describe("API input validation", () => {
+  describe("border radius parsing", () => {
+    it.each([
+      [undefined, undefined],
+      ["0", 0],
+      ["4.5", 4.5],
+      ["-2", -2],
+      ["3.5px", 3.5],
+      [" 2e1 ", 20],
+    ])("parses %j as %j", (value, expected) => {
+      expect(parseBorderRadius(value, {})).toEqual({
+        ok: true,
+        value: expected,
+      });
+    });
+  });
+
+  describe.each([
+    ["stats", statsApi],
+    ["top-langs", topLangsApi],
+    ["pin", pinApi],
+    ["gist", gistApi],
+    ["wakatime", wakatimeApi],
+  ])("%s: border_radius", (_endpoint, api) => {
+    it.each(["", " ", "abc", "NaN", "Infinity", "-Infinity", "1e309"])(
+      "rejects %j with a styled permanent error",
+      async (border_radius) => {
+        const result = await api({
+          border_radius,
+          title_color: "ff0000",
+          text_color: "00ff00",
+          bg_color: "0000ff",
+          border_color: "abcdef",
+        });
+
+        expect(result.status).toBe("error - permanent");
+        expect(result.content).toContain(
+          "Invalid number input for parameter &#34;border_radius&#34;",
+        );
+        expect(result.content).toContain("fill: #ff0000");
+        expect(result.content).toContain("fill: #00ff00");
+        expect(result.content).toContain('fill="#0000ff"');
+        expect(result.content).toContain('stroke="#abcdef"');
+      },
+    );
+  });
+
   describe.each([
     ["top-langs", "username", topLangsApi],
     ["wakatime", "username", wakatimeApi],

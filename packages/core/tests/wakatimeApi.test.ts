@@ -10,11 +10,32 @@ vi.mock("../src/fetchers/wakatime.js", async () => {
 });
 
 describe("wakatime API", () => {
+  it.each([
+    [undefined, "4.5"],
+    ["0", "0"],
+    ["3.5px", "3.5"],
+  ])(
+    "should render border_radius %j as %s",
+    async (border_radius, expected) => {
+      const result = await wakatimeApi({
+        username: "user",
+        ...(border_radius === undefined ? {} : { border_radius }),
+      });
+
+      expect(result.status).toBe("success");
+      document.body.innerHTML = result.content;
+      expect(document.querySelector('[data-testid="card-bg"]')).toHaveAttribute(
+        "rx",
+        expected,
+      );
+    },
+  );
+
   it("should parse hide_progress string 'false' as boolean false", async () => {
     const result = await wakatimeApi({
       username: "user",
       hide_progress: "false",
-    } as unknown as Parameters<typeof wakatimeApi>[0]);
+    });
 
     expect(result).toMatchSnapshot();
   });
@@ -23,7 +44,7 @@ describe("wakatime API", () => {
     const result = await wakatimeApi({
       username: "user",
       hide_progress: "true",
-    } as unknown as Parameters<typeof wakatimeApi>[0]);
+    });
 
     expect(result).toMatchSnapshot();
   });

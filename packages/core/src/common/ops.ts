@@ -1,9 +1,12 @@
 import toEmoji from "emoji-name-map";
 
+import type { ApiResult } from "../api/api-result.js";
 import type { RepositoryAffiliation } from "../graphql/generated/common.js";
 
+import type { ColorParams } from "./color.js";
 import { OWNER_AFFILIATIONS } from "./constants.js";
 import { CustomError } from "./error.js";
+import { renderError } from "./render.js";
 
 /**
  * Returns boolean if value is either "true" or "false" else the value as it is.
@@ -31,14 +34,68 @@ const parseBoolean = (
 /**
  * Parse string to array of strings.
  *
- * @param str The string to parse.
+ * @param str The string to parse; or `undefined`.
  * @returns The array of strings.
  */
-const parseArray = (str: string): Array<string> => {
+const parseArray = (str: string | undefined): Array<string> => {
   if (!str) {
     return [];
   }
   return str.split(",");
+};
+
+/**
+ * Narrow a query param to one of the allowed values.
+ *
+ * @param value The value to check; possibly `undefined`.
+ * @param allowed The allowed values.
+ * @returns The value if it is allowed, else `undefined`.
+ */
+const parseEnum = <T extends string>(
+  value: string | undefined,
+  allowed: ReadonlyArray<T>,
+): T | undefined => allowed.find((candidate) => candidate === value);
+
+/**
+ * Parse an integer, or accept and return `undefined`.
+ *
+ * @param value The value to parse; possibly `undefined`.
+ * @returns The parsed integer (possibly `NaN`), or `undefined`.
+ */
+const parseInteger = (value: string | undefined): number | undefined =>
+  value === undefined ? undefined : parseInt(value, 10);
+
+type BorderRadiusResult =
+  { ok: true; value: number | undefined } | { ok: false; error: ApiResult };
+
+/**
+ * Parse an optional border radius, or render an error for non-finite input.
+ *
+ * @param value the value to parse; possibly `undefined`.
+ * @param colorParams Color options for the error card.
+ * @returns The parsed value or a rendered error response.
+ */
+const parseBorderRadius = (
+  value: string | undefined,
+  colorParams: ColorParams,
+): BorderRadiusResult => {
+  const parsed = value === undefined ? undefined : parseFloat(value);
+  if (parsed !== undefined && !Number.isFinite(parsed)) {
+    return {
+      ok: false,
+      error: {
+        status: "error - permanent",
+        content: renderError({
+          message: "Something went wrong",
+          secondaryMessage:
+            'Invalid number input for parameter "border_radius"',
+          renderOptions: colorParams,
+        }),
+      },
+    };
+  }
+
+  return { ok: true, value: parsed };
 };
 
 /**
@@ -151,6 +208,9 @@ const buildSearchFilter = (
 export {
   parseBoolean,
   parseArray,
+  parseInteger,
+  parseBorderRadius,
+  parseEnum,
   clampValue,
   lowercaseTrim,
   chunkArray,
