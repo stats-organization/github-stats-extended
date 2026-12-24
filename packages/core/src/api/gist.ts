@@ -6,7 +6,7 @@ import {
   describeError,
   retrieveSecondaryMessage,
 } from "../common/error.js";
-import { parseBoolean } from "../common/ops.js";
+import { parseBoolean, parseBorderRadius } from "../common/ops.js";
 import { renderError } from "../common/render.js";
 import { fetchGist } from "../fetchers/gist.js";
 
@@ -63,20 +63,9 @@ export default async (
     };
   }
 
-  const borderRadiusParsed =
-    border_radius === undefined ? undefined : parseFloat(border_radius);
-  if (
-    borderRadiusParsed !== undefined &&
-    !Number.isFinite(borderRadiusParsed)
-  ) {
-    return {
-      status: "error - permanent",
-      content: renderError({
-        message: "Something went wrong",
-        secondaryMessage: 'Invalid number input for parameter "border_radius"',
-        renderOptions: colorParams,
-      }),
-    };
+  const borderRadius = parseBorderRadius(border_radius, colorParams);
+  if (!borderRadius.ok) {
+    return borderRadius.error;
   }
 
   if (id && !SAFE_PATTERN.test(id)) {
@@ -97,7 +86,7 @@ export default async (
       status: "success",
       content: renderGistCard(gistData, {
         ...colorParams,
-        border_radius: borderRadiusParsed,
+        border_radius: borderRadius.value,
         show_owner: parseBoolean(show_owner),
         browser_rendering: parseBoolean(browser_rendering),
         hide_border: parseBoolean(hide_border),

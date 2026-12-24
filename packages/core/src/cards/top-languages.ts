@@ -13,7 +13,7 @@ import {
 import type { Lang, TopLangData } from "../fetchers/types.js";
 import { langCardLocales } from "../translations.js";
 
-import type { CommonCardOptions } from "./options.js";
+import type { CardOptions, CommonCardOptions } from "./options.js";
 
 const DEFAULT_CARD_WIDTH = 300;
 const MIN_CARD_WIDTH = 280;
@@ -912,7 +912,7 @@ const getDefaultLanguagesCountByLayout = ({
  */
 const renderTopLanguages = (
   topLangs: TopLangData,
-  options: Partial<TopLangOptions> = {},
+  options: CardOptions<TopLangOptions> = {},
 ): string => {
   const {
     hide_title = false,

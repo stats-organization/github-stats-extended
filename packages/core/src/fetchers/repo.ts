@@ -24,8 +24,8 @@ const urlExample = "/api/pin?username=USERNAME&repo=REPO_NAME";
  * @returns Repository data.
  */
 const fetchRepo = async (
-  username: string,
-  reponame: string,
+  username: string | undefined,
+  reponame: string | undefined,
   include_prs_authored = false,
   include_prs_commented = false,
   include_prs_reviewed = false,
@@ -33,7 +33,7 @@ const fetchRepo = async (
   include_issues_commented = false,
   pat: string | null = null,
 ): Promise<RepositoryData> => {
-  let owner = username;
+  let owner = username ?? "";
   if (reponame && reponame.includes("/")) {
     const [parsedOwner, parsedRepo] = reponame.split("/");
     owner = parsedOwner ?? "";

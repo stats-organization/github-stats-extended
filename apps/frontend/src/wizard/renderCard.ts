@@ -7,15 +7,14 @@ import {
 } from "@stats-organization/github-readme-stats-core";
 import type { ApiResult } from "@stats-organization/github-readme-stats-core";
 
-/** Core's api handlers are still JavaScript, so every param they destructure is inferred as required. */
 type CardHandler = (query: Record<string, string>) => Promise<ApiResult>;
 
 const CARD_HANDLERS: Record<string, CardHandler | undefined> = {
-  "/api": api as CardHandler,
+  "/api": api,
   "/api/gist": gist,
-  "/api/pin": pin as CardHandler,
-  "/api/top-langs": topLangs as CardHandler,
-  "/api/wakatime": wakatime as CardHandler,
+  "/api/pin": pin,
+  "/api/top-langs": topLangs,
+  "/api/wakatime": wakatime,
 };
 
 /**

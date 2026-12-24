@@ -426,14 +426,11 @@ describe("Test renderRepoCard", () => {
 
 describe("test pin API", () => {
   it("should return a permanent error for an invalid color parameter", async () => {
-    const result = await pinApi(
-      // api handler accepts a partial options object at runtime
-      {
-        username: "user",
-        repo: "repo",
-        title_color: "not-a-color",
-      } as Parameters<typeof pinApi>[0],
-    );
+    const result = await pinApi({
+      username: "user",
+      repo: "repo",
+      title_color: "not-a-color",
+    });
 
     expect(result.status).toBe("error - permanent");
     expect(result.content).toContain(

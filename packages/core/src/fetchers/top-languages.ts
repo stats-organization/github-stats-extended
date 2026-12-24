@@ -27,7 +27,7 @@ const fetcher = createGraphQLFetcher(TopLanguagesDocument, "token");
  * @returns Top languages data.
  */
 const fetchTopLanguages = async (
-  username: string,
+  username: string | undefined,
   exclude_repo: Array<string> = [],
   size_weight = 1,
   count_weight = 0,
