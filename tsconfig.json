@@ -1,4 +1,9 @@
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
-  "extends": "./tsconfig.base.json"
+  "extends": "./tsconfig.base.json",
+  // The root-level files (the vitest configs), the root scripts, plus core's vitest config.
+  // Every other file has a tsconfig.json of its own.
+  "include": ["*.ts", "scripts", "packages/core/vitest.config.ts"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

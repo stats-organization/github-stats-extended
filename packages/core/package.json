@@ -73,7 +73,7 @@
     "test:update:snapshot": "vitest -u",
     "test:e2e": "vitest --config vitest.config.e2e.ts",
     "lint": "eslint",
-    "typecheck": "tsc -p tsconfig.typecheck.json && tsc -p scripts/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
     "generate-graphql-types": "node scripts/generate-graphql-types.ts",
     "check-graphql-types": "node scripts/generate-graphql-types.ts --check",
     "generate-language-colors": "node scripts/generate-language-colors.ts"

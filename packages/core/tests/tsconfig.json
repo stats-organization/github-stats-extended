@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  // `../src` is listed for its ambient declarations (e.g. `_emoji-name-map.d.ts`), which no
+  // test imports
+  "include": [".", "../src", "../vitest.config.ts"],
+  "exclude": ["nodeTypes.test-d.ts"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}
