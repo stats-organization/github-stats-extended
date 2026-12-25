@@ -1,5 +1,5 @@
 {
   "runtime": "nodejs24.x",
-  "handler": "index.mjs",
+  "handler": "index.mts",
   "launcherType": "Nodejs"
 }

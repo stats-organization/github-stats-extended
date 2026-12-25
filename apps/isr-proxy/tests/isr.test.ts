@@ -1,47 +1,84 @@
-// @ts-check
-
 import { readFileSync } from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from "vitest";
 
 import handler, {
   CONTAINER_HOSTS,
   FLY_HOSTS,
   FLY_SHARE,
   getUpstreamUrl,
-} from "../.vercel/output/functions/isr.func/index.mjs";
+} from "../.vercel/output/functions/isr.func/index.mts";
+import type {
+  HandlerRequest,
+  HandlerResponse,
+} from "../.vercel/output/functions/isr.func/index.mts";
 
 const config = JSON.parse(
   readFileSync(
     new URL("../.vercel/output/config.json", import.meta.url),
     "utf8",
   ),
-);
+) as { routes: Array<{ dest?: string }> };
+
+/** Fake response whose methods are mocks. */
+interface FakeResponse extends HandlerResponse {
+  end: Mock<(chunk: Buffer | string) => void>;
+  setHeader: Mock<(name: string, value: string) => void>;
+}
+
+const FLY_PRODUCTION_HOST = FLY_HOSTS.production;
+if (FLY_PRODUCTION_HOST === undefined) {
+  throw new Error("These tests expect a fly.io deployment for production");
+}
 
 /**
  * Creates a fake request and response.
  *
- * @param {string} url Request URL.
- * @param {Record<string, string>} [headers] Request headers.
- * @returns {{ req: any, res: any }} Fake request and response.
+ * @param url Request URL.
+ * @param headers Request headers.
+ * @returns Fake request and response.
  */
-const createRequestResponse = (url, headers = {}) => ({
+const createRequestResponse = (
+  url: string,
+  headers: Record<string, string> = {},
+): { req: HandlerRequest; res: FakeResponse } => ({
   req: {
     headers,
     url,
   },
   res: {
+    // Not a real status code, so tests notice if the handler never sets one.
+    statusCode: 0,
     end: vi.fn(),
     setHeader: vi.fn(),
   },
 });
 
 /**
+ * Reads the body passed to the first `res.end` call.
+ *
+ * @param res The fake response.
+ * @returns The body as a string.
+ */
+const getBody = (res: FakeResponse): string =>
+  String(res.end.mock.calls[0]?.[0]);
+
+/**
  * Makes the handler route to fly.io (`true`) or to the Vercel container (`false`).
  *
- * @param {boolean} useFly Whether to route to fly.io.
+ * @param useFly Whether to route to fly.io.
  */
-const routeToFly = (useFly) => {
+const routeToFly = (useFly: boolean): void => {
   vi.spyOn(Math, "random").mockReturnValue(
     useFly ? FLY_SHARE - 0.01 : FLY_SHARE,
   );
@@ -55,18 +92,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-
 describe("config.json", () => {
   it("uses the same hosts as the ISR function", () => {
     const externalHosts = config.routes
-      .filter((/** @type {any} */ r) => r.dest?.startsWith("https://"))
-      .map((/** @type {any} */ r) => new URL(r.dest.replace("$1", "")).host);
-    const envs = /** @type {(keyof typeof CONTAINER_HOSTS)[]} */ (
-      Object.keys(CONTAINER_HOSTS)
-    );
+      .map((r) => r.dest)
+      .filter((dest): dest is string => dest?.startsWith("https://") === true)
+      .map((dest) => new URL(dest.replace("$1", "")).host);
+    const envs = Object.keys(CONTAINER_HOSTS) as Array<
+      keyof typeof CONTAINER_HOSTS
+    >;
+    // Widened from its literal type, which would make the check below constant.
+    const flyShare: number = FLY_SHARE;
     // Environments fully served by fly.io are rewritten to fly.io as well.
     const expectedHosts = envs.map((env) =>
-      FLY_SHARE >= 1
+      flyShare >= 1
         ? (FLY_HOSTS[env] ?? CONTAINER_HOSTS[env])
         : CONTAINER_HOSTS[env],
     );
@@ -106,7 +145,7 @@ describe("getUpstreamUrl", () => {
   it("targets fly.io for production if requested", () => {
     expect(
       getUpstreamUrl("/isr?username=x&__card=pin&__env=production", true),
-    ).toBe(`https://${FLY_HOSTS.production}/api/pin?username=x`);
+    ).toBe(`https://${FLY_PRODUCTION_HOST}/api/pin?username=x`);
   });
 
   it("returns no fly.io URL for preview", () => {
@@ -139,9 +178,14 @@ describe("getUpstreamUrl", () => {
 });
 
 describe("handler", () => {
+  it("accepts the request and response objects of Node.js", () => {
+    expectTypeOf<IncomingMessage>().toExtend<HandlerRequest>();
+    expectTypeOf<ServerResponse>().toExtend<HandlerResponse>();
+  });
+
   it("forwards x-bypass-store only and returns status and allowed response headers", async () => {
-    const fetchMock = vi.fn(
-      async () =>
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
         new Response("<svg></svg>", {
           status: 200,
           headers: {
@@ -153,6 +197,7 @@ describe("handler", () => {
             "x-powered-by": "Express",
           },
         }),
+      ),
     );
     vi.stubGlobal("fetch", fetchMock);
     const { req, res } = createRequestResponse(
@@ -178,7 +223,7 @@ describe("handler", () => {
       ["expires", "Thu, 01 Jan 1970 00:00:00 GMT"],
     ]);
     expect(res.end).toHaveBeenCalledOnce();
-    expect(res.end.mock.calls[0][0].toString()).toBe("<svg></svg>");
+    expect(getBody(res)).toBe("<svg></svg>");
   });
 
   it.each([
@@ -190,8 +235,8 @@ describe("handler", () => {
     "passes through status codes (useFly=%s, status=%s)",
     async (useFly, status) => {
       routeToFly(useFly);
-      const fetchMock = vi.fn(
-        async () => new Response("Upstream error", { status }),
+      const fetchMock = vi.fn(() =>
+        Promise.resolve(new Response("Upstream error", { status })),
       );
       vi.stubGlobal("fetch", fetchMock);
       const { req, res } = createRequestResponse(
@@ -203,18 +248,16 @@ describe("handler", () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(res.statusCode).toBe(status);
       expect(res.end).toHaveBeenCalledOnce();
-      expect(res.end.mock.calls[0][0].toString()).toBe("Upstream error");
+      expect(getBody(res)).toBe("Upstream error");
     },
   );
 
   it("returns 502 if the container is unreachable", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => {
-        throw new Error("connection refused");
-      }),
+      vi.fn(() => Promise.reject(new Error("connection refused"))),
     );
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { req, res } = createRequestResponse("/isr?__card=&__env=production");
 
     await handler(req, res);
@@ -225,7 +268,7 @@ describe("handler", () => {
 
   it("routes production to fly.io for its share of the requests", async () => {
     routeToFly(true);
-    const fetchMock = vi.fn(async () => new Response("<svg></svg>"));
+    const fetchMock = vi.fn(() => Promise.resolve(new Response("<svg></svg>")));
     vi.stubGlobal("fetch", fetchMock);
     const { req, res } = createRequestResponse(
       "/isr?username=x&__card=pin&__env=production",
@@ -235,16 +278,16 @@ describe("handler", () => {
     await handler(req, res);
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-      `https://${FLY_HOSTS.production}/api/pin?username=x`,
+      `https://${FLY_PRODUCTION_HOST}/api/pin?username=x`,
       { headers: { "x-bypass-store": "true" }, redirect: "error" },
     );
     expect(res.statusCode).toBe(200);
-    expect(res.end.mock.calls[0][0].toString()).toBe("<svg></svg>");
+    expect(getBody(res)).toBe("<svg></svg>");
   });
 
   it("always routes preview to the Vercel container", async () => {
     routeToFly(true);
-    const fetchMock = vi.fn(async () => new Response("<svg></svg>"));
+    const fetchMock = vi.fn(() => Promise.resolve(new Response("<svg></svg>")));
     vi.stubGlobal("fetch", fetchMock);
     const { req, res } = createRequestResponse(
       "/isr?username=x&__card=pin&__env=preview",
@@ -261,14 +304,13 @@ describe("handler", () => {
 
   it("falls back to the Vercel container if fly.io is unreachable", async () => {
     routeToFly(true);
-    const fetchMock = vi.fn(async (/** @type {string} */ url) => {
-      if (url.startsWith(`https://${FLY_HOSTS.production}/`)) {
-        throw new Error("connection refused");
-      }
-      return new Response("<svg></svg>");
-    });
+    const fetchMock = vi.fn((url: string) =>
+      url.startsWith(`https://${FLY_PRODUCTION_HOST}/`)
+        ? Promise.reject(new Error("connection refused"))
+        : Promise.resolve(new Response("<svg></svg>")),
+    );
     vi.stubGlobal("fetch", fetchMock);
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { req, res } = createRequestResponse(
       "/isr?username=x&__card=pin&__env=production",
     );
@@ -276,36 +318,42 @@ describe("handler", () => {
     await handler(req, res);
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      `https://${FLY_HOSTS.production}/api/pin?username=x`,
+      `https://${FLY_PRODUCTION_HOST}/api/pin?username=x`,
       `https://${CONTAINER_HOSTS.production}/api/pin?username=x`,
     ]);
     expect(res.statusCode).toBe(200);
-    expect(res.end.mock.calls[0][0].toString()).toBe("<svg></svg>");
+    expect(getBody(res)).toBe("<svg></svg>");
   });
 
   it.each([500, 502, 503, 504, 599])(
     "falls back to the Vercel container if fly.io returns HTTP %s",
     async (status) => {
       routeToFly(true);
-      const fetchMock = vi.fn(async (/** @type {string} */ url) => {
-        if (url.startsWith(`https://${FLY_HOSTS.production}/`)) {
-          return new Response("Fly unavailable", {
-            status,
-            headers: {
-              "content-type": "text/plain",
-              "cache-control": "no-store",
-            },
-          });
+      const fetchMock = vi.fn((url: string) => {
+        if (url.startsWith(`https://${FLY_PRODUCTION_HOST}/`)) {
+          return Promise.resolve(
+            new Response("Fly unavailable", {
+              status,
+              headers: {
+                "content-type": "text/plain",
+                "cache-control": "no-store",
+              },
+            }),
+          );
         }
-        return new Response("<svg></svg>", {
-          headers: {
-            "content-type": "image/svg+xml",
-            "cache-control": "max-age=36000",
-          },
-        });
+        return Promise.resolve(
+          new Response("<svg></svg>", {
+            headers: {
+              "content-type": "image/svg+xml",
+              "cache-control": "max-age=36000",
+            },
+          }),
+        );
       });
       vi.stubGlobal("fetch", fetchMock);
-      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const errorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined);
       const { req, res } = createRequestResponse(
         "/isr?username=x&__card=pin&__env=production",
         { "x-bypass-store": "true" },
@@ -314,7 +362,7 @@ describe("handler", () => {
       await handler(req, res);
 
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-        `https://${FLY_HOSTS.production}/api/pin?username=x`,
+        `https://${FLY_PRODUCTION_HOST}/api/pin?username=x`,
         `https://${CONTAINER_HOSTS.production}/api/pin?username=x`,
       ]);
       expect(fetchMock).toHaveBeenLastCalledWith(
@@ -331,17 +379,17 @@ describe("handler", () => {
         ["cache-control", "max-age=36000"],
       ]);
       expect(res.end).toHaveBeenCalledOnce();
-      expect(res.end.mock.calls[0][0].toString()).toBe("<svg></svg>");
+      expect(getBody(res)).toBe("<svg></svg>");
     },
   );
 
   it("returns 502 if both fly.io and the Vercel container are unreachable", async () => {
     routeToFly(true);
-    const fetchMock = vi.fn(async () => {
-      throw new Error("connection refused");
-    });
+    const fetchMock = vi.fn(() =>
+      Promise.reject(new Error("connection refused")),
+    );
     vi.stubGlobal("fetch", fetchMock);
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { req, res } = createRequestResponse("/isr?__card=&__env=production");
 
     await handler(req, res);
