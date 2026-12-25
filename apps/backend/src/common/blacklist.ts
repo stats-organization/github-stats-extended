@@ -1,4 +1,4 @@
-const blacklist = [
+const blacklist: ReadonlyArray<string> = [
   "renovate-bot",
   "technote-space",
   "sw-yx",

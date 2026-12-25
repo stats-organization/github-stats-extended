@@ -15,7 +15,7 @@ import {
   vi,
 } from "vitest";
 
-import { AccessTokenCipher } from "../src/common/tokenEncryption.js";
+import { AccessTokenCipher } from "../src/common/tokenEncryption.ts";
 
 const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }));
 

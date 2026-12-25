@@ -11,14 +11,14 @@ const PREFIX = "gse.v1.";
 
 /** The stored token is unreadable, the user has to log in again. Any other error is a config problem. */
 export class TokenDecryptionError extends Error {
-  name = "TokenDecryptionError";
+  override name = "TokenDecryptionError";
 }
 
 /**
- * @returns {Array<Buffer>} Keys from the comma-separated `TOKEN_ENCRYPTION_KEY`, each 32 bytes of base64 or hex
+ * @returns Keys from the comma-separated `TOKEN_ENCRYPTION_KEY`, each 32 bytes of base64 or hex
  */
-function readEncryptionKeysFromEnv() {
-  return (process.env.TOKEN_ENCRYPTION_KEY ?? "")
+function readEncryptionKeysFromEnv(): Array<Buffer> {
+  return (process.env["TOKEN_ENCRYPTION_KEY"] ?? "")
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean)
@@ -38,44 +38,43 @@ function readEncryptionKeysFromEnv() {
  * The first key encrypts, every key decrypts (rotation); with no key it is a pass-through.
  */
 export class AccessTokenCipher {
-  /** @type {Array<Buffer>} */
-  #keys;
+  readonly #keys: ReadonlyArray<Buffer>;
 
   /**
-   * @param {Array<Buffer>} keys First key encrypts, all decrypt; empty disables encryption
+   * @param keys First key encrypts, all decrypt; empty disables encryption
    */
-  constructor(keys) {
+  constructor(keys: ReadonlyArray<Buffer>) {
     this.#keys = keys;
   }
 
   /**
-   * @returns {AccessTokenCipher} Cipher for `TOKEN_ENCRYPTION_KEY`, throws on an invalid key
+   * @returns Cipher for `TOKEN_ENCRYPTION_KEY`, throws on an invalid key
    */
-  static fromEnv() {
+  static fromEnv(): AccessTokenCipher {
     return new AccessTokenCipher(readEncryptionKeysFromEnv());
   }
 
   /**
-   * @param {string} value Value read from the database
-   * @returns {boolean} false for a legacy plaintext token
+   * @param value Value read from the database
+   * @returns false for a legacy plaintext token
    */
-  static isEncryptedValue(value) {
+  static isEncryptedValue(value: string): boolean {
     return value.startsWith(PREFIX);
   }
 
   /**
-   * @returns {boolean} true when at least one key is configured
+   * @returns true when at least one key is configured
    */
-  get isEnabled() {
+  get isEnabled(): boolean {
     return this.#keys.length > 0;
   }
 
   /**
-   * @param {string} token Plaintext GitHub access token
-   * @param {string} userId Bound to the ciphertext so it cannot be moved to another row
-   * @returns {string} Encrypted token, or plaintext if encryption is disabled
+   * @param token Plaintext GitHub access token
+   * @param userId Bound to the ciphertext so it cannot be moved to another row
+   * @returns Encrypted token, or plaintext if encryption is disabled
    */
-  encrypt(token, userId) {
+  encrypt(token: string, userId: string): string {
     const [key] = this.#keys;
     if (!key) {
       return token;
@@ -93,13 +92,13 @@ export class AccessTokenCipher {
   }
 
   /**
-   * @param {string} value `access_token` column; legacy plaintext passes through
-   * @param {string} userId Owner of the row
-   * @returns {string} Plaintext GitHub access token
+   * @param value `access_token` column; legacy plaintext passes through
+   * @param userId Owner of the row
+   * @returns Plaintext GitHub access token
    * @throws {TokenDecryptionError} malformed value or no key matches
    * @throws {Error} encrypted value but no key configured
    */
-  decrypt(value, userId) {
+  decrypt(value: string, userId: string): string {
     if (!AccessTokenCipher.isEncryptedValue(value)) {
       return value;
     }
@@ -118,11 +117,11 @@ export class AccessTokenCipher {
   }
 
   /**
-   * @param {string} value `access_token` column
-   * @param {string} userId Owner of the row
-   * @returns {boolean} true if the value is already encrypted with the first key
+   * @param value `access_token` column
+   * @param userId Owner of the row
+   * @returns true if the value is already encrypted with the first key
    */
-  isCurrent(value, userId) {
+  isCurrent(value: string, userId: string): boolean {
     return (
       AccessTokenCipher.isEncryptedValue(value) &&
       this.#decryptWith(this.#keys.slice(0, 1), value, userId) !== null
@@ -130,12 +129,16 @@ export class AccessTokenCipher {
   }
 
   /**
-   * @param {Array<Buffer>} keys Keys to try in order
-   * @param {string} value Encrypted value
-   * @param {string} userId Owner of the row
-   * @returns {string | null} Plaintext, or null if no key authenticates the value
+   * @param keys Keys to try in order
+   * @param value Encrypted value
+   * @param userId Owner of the row
+   * @returns Plaintext, or null if no key authenticates the value
    */
-  #decryptWith(keys, value, userId) {
+  #decryptWith(
+    keys: ReadonlyArray<Buffer>,
+    value: string,
+    userId: string,
+  ): string | null {
     const parts = value.slice(PREFIX.length).split(".");
     if (parts.length !== 3) {
       throw new TokenDecryptionError("Malformed encrypted access token");
@@ -143,7 +146,12 @@ export class AccessTokenCipher {
     const [iv, authTag, ciphertext] = parts.map((part) =>
       Buffer.from(part, "base64"),
     );
-    if (iv.length !== IV_BYTES || authTag.length !== AUTH_TAG_BYTES) {
+    // the `!ciphertext` check exists only for the type system, the ciphertext is always a Buffer
+    if (
+      iv?.length !== IV_BYTES ||
+      authTag?.length !== AUTH_TAG_BYTES ||
+      !ciphertext
+    ) {
       throw new TokenDecryptionError("Malformed encrypted access token");
     }
     const aad = Buffer.from(userId);

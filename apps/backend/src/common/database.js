@@ -1,6 +1,6 @@
 import { logger } from "@stats-organization/github-readme-stats-core";
 
-import { AccessTokenCipher, TokenDecryptionError } from "./tokenEncryption.js";
+import { AccessTokenCipher, TokenDecryptionError } from "./tokenEncryption.ts";
 
 /** SQLSTATE `undefined_table`, see https://www.postgresql.org/docs/current/errcodes-appendix.html */
 const UNDEFINED_TABLE = "42P01";

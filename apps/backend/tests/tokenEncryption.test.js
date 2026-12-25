@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AccessTokenCipher,
   TokenDecryptionError,
-} from "../src/common/tokenEncryption.js";
+} from "../src/common/tokenEncryption.ts";
 
 const KEY = randomBytes(32);
 const OTHER_KEY = randomBytes(32);

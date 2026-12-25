@@ -14,13 +14,13 @@ import { default as patInfo } from "./api/status/pat-info.js";
 import { default as statusUp } from "./api/status/up.js";
 import { default as userAccess } from "./api/user-access.js";
 import { default as wakatimeProxy } from "./api/wakatime-proxy.js";
-import { guardAccess } from "./src/common/access.js";
+import { guardAccess } from "./src/common/access.ts";
 import {
   CACHE_TTL,
   resolveCacheSeconds,
   setCacheHeaders,
   setErrorCacheHeaders,
-} from "./src/common/cache.js";
+} from "./src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "./src/common/database.js";
 
 const getGuardResult = (query, type, id) => {

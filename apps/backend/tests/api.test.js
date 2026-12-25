@@ -5,7 +5,7 @@ import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../app.js";
-import { CACHE_TTL, DURATIONS } from "../src/common/cache.js";
+import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "../src/common/database.js";
 
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {

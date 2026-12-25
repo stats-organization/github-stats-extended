@@ -1,27 +1,49 @@
-// @ts-check
-
 import {
   getConfig,
   renderError,
 } from "@stats-organization/github-readme-stats-core";
 
-import { blacklist } from "./blacklist.js";
+import { blacklist } from "./blacklist.ts";
 
 const NOT_WHITELISTED_USERNAME_MESSAGE = "This username is not whitelisted";
 const NOT_WHITELISTED_GIST_MESSAGE = "This gist ID is not whitelisted";
 const BLACKLISTED_MESSAGE = "This username is blacklisted";
 
+const IDENTIFIER_TYPES = ["username", "gist", "wakatime"] as const;
+
+type IdentifierType = (typeof IDENTIFIER_TYPES)[number];
+
+/** Color options for the error card. */
+interface CardColors {
+  title_color?: string | undefined;
+  text_color?: string | undefined;
+  bg_color?: string | undefined;
+  border_color?: string | undefined;
+  theme?: string | undefined;
+}
+
+type GuardResult = { isPassed: true } | { isPassed: false; result: string };
+
 /**
  * Guards access using whitelist/blacklist.
  *
- * @param {Object} args The parameters object.
- * @param {string} args.id Resource identifier (username or gist id).
- * @param {"username"|"gist"|"wakatime"} args.type The type of identifier.
- * @param {{ title_color?: string, text_color?: string, bg_color?: string, border_color?: string, theme?: string }} args.colors Color options for the error card.
- * @returns {{ isPassed: boolean, result?: any }} The result object indicating success or failure.
+ * @param args The parameters object.
+ * @param args.id Resource identifier (username or gist id).
+ * @param args.type The type of identifier.
+ * @param args.colors Color options for the error card.
+ * @returns The result object indicating success, or failure with the rendered error card.
  */
-const guardAccess = ({ id, type, colors }) => {
-  if (!["username", "gist", "wakatime"].includes(type)) {
+const guardAccess = ({
+  id,
+  type,
+  colors,
+}: {
+  id: string;
+  type: IdentifierType;
+  colors: CardColors;
+}): GuardResult => {
+  // Callers are still JS, so the type is not guaranteed at runtime.
+  if (!(IDENTIFIER_TYPES as ReadonlyArray<string>).includes(type)) {
     throw new Error(
       'Invalid type. Expected "username", "gist", or "wakatime".',
     );
