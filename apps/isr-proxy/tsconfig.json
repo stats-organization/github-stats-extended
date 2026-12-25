@@ -1,9 +1,10 @@
 {
   "extends": ["../../tsconfig.base.json"],
-  "include": [".vercel/**/*.mjs", "**/*.js", "vitest.config.ts"],
+  "include": [".vercel/**/*.mts", "tests", "vitest.config.ts"],
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
+    // The function is deployed to Vercel as-is and run with Node.js type stripping
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     // Base config sets `types: []`; the function runs on node
     "types": ["node"]
   }
