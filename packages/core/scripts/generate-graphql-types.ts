@@ -9,7 +9,9 @@ import path from "node:path";
 
 import { codegen } from "@graphql-codegen/core";
 import * as typescriptPlugin from "@graphql-codegen/typescript";
+import type { TypeScriptPluginConfig } from "@graphql-codegen/typescript";
 import * as typescriptOperationsPlugin from "@graphql-codegen/typescript-operations";
+import type { TypeScriptDocumentsPluginConfig } from "@graphql-codegen/typescript-operations";
 import { schema as githubSchema } from "@octokit/graphql-schema";
 import {
   GraphQLSchema,
@@ -23,19 +25,18 @@ import {
   typeFromAST,
   visit,
 } from "graphql";
+import type {
+  ASTNode,
+  FragmentDefinitionNode,
+  GraphQLNamedType,
+  OperationDefinitionNode,
+} from "graphql";
 import { format, resolveConfig } from "prettier";
 
-/**
- * @typedef {Parameters<typeof codegen>[0]} CodegenOptions
- * @typedef {CodegenOptions["pluginMap"][string]} CodegenPlugin
- * @typedef {import("@graphql-codegen/typescript").TypeScriptPluginConfig} TypeScriptPluginConfig
- * @typedef {import("@graphql-codegen/typescript-operations").TypeScriptDocumentsPluginConfig} TypeScriptDocumentsPluginConfig
- * @typedef {import("graphql").ASTNode} ASTNode
- * @typedef {import("graphql").FragmentDefinitionNode} FragmentDefinitionNode
- * @typedef {import("graphql").GraphQLNamedType} GraphQLNamedType
- * @typedef {import("graphql").OperationDefinitionNode} OperationDefinitionNode
- * @typedef {Map<string, FragmentDefinitionNode>} FragmentMap Fragment definitions by name.
- */
+type CodegenOptions = Parameters<typeof codegen>[0];
+type CodegenPlugin = CodegenOptions["pluginMap"][string];
+/** Fragment definitions by name. */
+type FragmentMap = Map<string, FragmentDefinitionNode>;
 
 const PACKAGE_ROOT = path.join(import.meta.dirname, "..");
 const QUERIES_DIR = path.join(PACKAGE_ROOT, "src/graphql/queries");
@@ -48,17 +49,17 @@ const COMMON_IMPORT_PATH = path.relative(
 );
 
 /**
- * @param {string} file Absolute path.
- * @returns {string} The same path relative to the package, for log messages.
+ * @param file Absolute path.
+ * @returns The same path relative to the package, for log messages.
  */
-const pathRelativeFromRoot = (file) => path.relative(PACKAGE_ROOT, file);
+const pathRelativeFromRoot = (file: string): string =>
+  path.relative(PACKAGE_ROOT, file);
 
 // CI mode: regenerate in memory, fail on any difference
 const checkOnly = process.argv.includes("--check");
 
-/** @type {TypeScriptPluginConfig & TypeScriptDocumentsPluginConfig} */
-const config = {
-  emitLegacyCommonJSImports: false,
+const config: TypeScriptPluginConfig & TypeScriptDocumentsPluginConfig = {
+  importExtension: ".js",
   enumsAsTypes: true,
   skipTypename: true,
   useTypeImports: true,
@@ -92,12 +93,16 @@ const documents = await Promise.all(
 /**
  * Every fragment a node spreads, directly or through another fragment.
  *
- * @param {ASTNode} node Operation or fragment definition to walk.
- * @param {FragmentMap} fragments Fragments defined in the same file.
- * @param {FragmentMap} found Fragments collected so far.
- * @returns {FragmentMap} The fragment definitions the node needs.
+ * @param node Operation or fragment definition to walk.
+ * @param fragments Fragments defined in the same file.
+ * @param found Fragments collected so far.
+ * @returns The fragment definitions the node needs.
  */
-const spreadFragments = (node, fragments, found = new Map()) => {
+const spreadFragments = (
+  node: ASTNode,
+  fragments: FragmentMap,
+  found: FragmentMap = new Map(),
+): FragmentMap => {
   visit(node, {
     FragmentSpread(spread) {
       const name = spread.name.value;
@@ -116,18 +121,21 @@ const spreadFragments = (node, fragments, found = new Map()) => {
 };
 
 /**
- * @param {string} value Word to capitalize.
- * @returns {string} The capitalized word.
+ * @param value Word to capitalize.
+ * @returns The capitalized word.
  */
-const pascalCase = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+const pascalCase = (value: string): string =>
+  value.charAt(0).toUpperCase() + value.slice(1);
 
 /**
  * The names `typescript-operations` gives an operation's types.
  *
- * @param {OperationDefinitionNode} operation Operation definition.
- * @returns {{ documentName: string; resultType: string; variablesType: string }} Names to reference in the emitted document.
+ * @param operation Operation definition.
+ * @returns Names to reference in the emitted document.
  */
-const operationNames = (operation) => {
+const operationNames = (
+  operation: OperationDefinitionNode,
+): { documentName: string; resultType: string; variablesType: string } => {
   if (!operation.name) {
     throw new Error("Every query needs a name to generate types from");
   }
@@ -143,10 +151,8 @@ const operationNames = (operation) => {
 
 /**
  * Emits one typed document per operation, beside its types.
- *
- * @type {CodegenPlugin['plugin']}
  */
-const documentsPlugin = (_schema, files) => {
+const documentsPlugin: CodegenPlugin["plugin"] = (_schema, files) => {
   // `document` is optional on codegen's file type; ours are always parsed
   const definitions = files.flatMap((file) => file.document?.definitions ?? []);
   const { FRAGMENT_DEFINITION, OPERATION_DEFINITION } = Kind;
@@ -177,8 +183,7 @@ const documentsPlugin = (_schema, files) => {
 
 // only the types the queries name in their variables; an unknown name yields undefined,
 // which codegen reports later against the query
-/** @type {Set<GraphQLNamedType>} */
-const commonTypes = new Set();
+const commonTypes = new Set<GraphQLNamedType>();
 for (const { document } of documents) {
   visit(document, {
     VariableDefinition({ type }) {
@@ -197,18 +202,19 @@ const INCREMENTAL_TYPE =
 
 const BANNER = `// Generated file — see .github/CONTRIBUTING.md\n\n`;
 
-/** @type {Array<Omit<CodegenOptions, "config">>} */
-const outputs = documents.map((file) => ({
-  filename: file.output,
-  schema: schemaDocument,
-  schemaAst,
-  documents: [file],
-  plugins: [{ "typescript-operations": {} }, { documents: {} }],
-  pluginMap: {
-    "typescript-operations": typescriptOperationsPlugin,
-    documents: { plugin: documentsPlugin },
-  },
-}));
+const outputs: Array<Omit<CodegenOptions, "config">> = documents.map(
+  (file) => ({
+    filename: file.output,
+    schema: schemaDocument,
+    schemaAst,
+    documents: [file],
+    plugins: [{ "typescript-operations": {} }, { documents: {} }],
+    pluginMap: {
+      "typescript-operations": typescriptOperationsPlugin,
+      documents: { plugin: documentsPlugin },
+    },
+  }),
+);
 
 // queries with only built-in scalar variables need no common file
 if (commonTypes.size) {

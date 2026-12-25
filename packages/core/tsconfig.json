@@ -1,10 +1,7 @@
 {
   "extends": ["../../tsconfig.base.json"],
-  "include": ["src", "tests", "vitest.config.ts"],
-  "compilerOptions": {
-    "allowJs": true,
-
-    "module": "nodenext",
-    "moduleResolution": "nodenext"
-  }
+  // `src` also runs in the browser, so it gets no Node types (the base config sets `types: []`).
+  // Tests and the vitest config are in `tests/tsconfig.json`, which adds them.
+  // `tests/nodeTypes.test-d.ts` fails if anything pulls Node's types in here.
+  "include": ["src", "tests/nodeTypes.test-d.ts"]
 }
