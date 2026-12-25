@@ -332,16 +332,13 @@ describe("XSS prevention - pin API", () => {
     },
   );
 
-  it.each(xssPayloads)(
-    "should prevent XSS via username (%s)",
-    async (payload) => {
-      const result = await pinApi({ repo: payload });
+  it.each(xssPayloads)("should prevent XSS via repo (%s)", async (payload) => {
+    const result = await pinApi({ repo: payload });
 
-      document.body.innerHTML = result.content;
-      const svg = document.querySelector("svg");
-      expect(svg?.querySelector("script")).toBeNull();
-    },
-  );
+    document.body.innerHTML = result.content;
+    const svg = document.querySelector("svg");
+    expect(svg?.querySelector("script")).toBeNull();
+  });
 });
 
 describe("XSS prevention - gist API", () => {
