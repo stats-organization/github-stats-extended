@@ -160,10 +160,7 @@ const documentsPlugin: CodegenPlugin["plugin"] = (_schema, files) => {
   const fragments = new Map(
     definitions
       .filter((definition) => definition.kind === FRAGMENT_DEFINITION)
-      .map((definition): [string, FragmentDefinitionNode] => [
-        definition.name.value,
-        definition,
-      ]),
+      .map((definition) => [definition.name.value, definition]),
   );
 
   const operations = definitions
