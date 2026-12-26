@@ -2,8 +2,13 @@ import { logger } from "@stats-organization/github-readme-stats-core";
 import axios from "axios";
 
 import { deleteUser, getUserAccessByKey } from "../src/common/database.ts";
+import type { Request, Response } from "../src/common/http.ts";
 
-export default async (req, res) => {
+/**
+ * @param req The request.
+ * @param res The response.
+ */
+export default async (req: Request, res: Response): Promise<void> => {
   // We could optimize this method by doing both database operations in one statement, using "DELETE ... RETURNING ..."
 
   const { user_key } = req.query;
@@ -13,11 +18,9 @@ export default async (req, res) => {
     return;
   }
 
-  if (
-    !process.env.OAUTH_CLIENT_ID ||
-    !process.env.OAUTH_CLIENT_SECRET ||
-    !process.env.OAUTH_REDIRECT_URI
-  ) {
+  const { OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, OAUTH_REDIRECT_URI } =
+    process.env;
+  if (!OAUTH_CLIENT_ID || !OAUTH_CLIENT_SECRET || !OAUTH_REDIRECT_URI) {
     throw new Error(
       "OAuth Error: One or more required environment variables (OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, OAUTH_REDIRECT_URI) are not set.",
     );
@@ -46,11 +49,11 @@ export default async (req, res) => {
       );
     } else {
       await axios.delete(
-        `https://api.github.com/applications/${process.env.OAUTH_CLIENT_ID}/grant`,
+        `https://api.github.com/applications/${OAUTH_CLIENT_ID}/grant`,
         {
           auth: {
-            username: process.env.OAUTH_CLIENT_ID,
-            password: process.env.OAUTH_CLIENT_SECRET,
+            username: OAUTH_CLIENT_ID,
+            password: OAUTH_CLIENT_SECRET,
           },
           data: { access_token: userAccess.token },
           headers: {
@@ -70,8 +73,8 @@ export default async (req, res) => {
 
   // redirect to GitHub OAuth for public access
   const params = new URLSearchParams({
-    client_id: process.env.OAUTH_CLIENT_ID,
-    redirect_uri: process.env.OAUTH_REDIRECT_URI,
+    client_id: OAUTH_CLIENT_ID,
+    redirect_uri: OAUTH_REDIRECT_URI,
   }).toString();
 
   res.statusCode = 302;

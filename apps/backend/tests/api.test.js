@@ -1,12 +1,17 @@
 // @ts-check
 
 import { api, getConfig } from "@stats-organization/github-readme-stats-core";
+import { Pool } from "pg";
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../app.js";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
-import { getUserAccessByName, storeRequest } from "../src/common/database.ts";
+import {
+  getRecentRequests,
+  getUserAccessByName,
+  storeRequest,
+} from "../src/common/database.ts";
 
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
   const { mockCore } = await import("./utils.js");
@@ -15,6 +20,9 @@ vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
 
 vi.mock(import("../src/common/database.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
+  pool: new Pool(),
+  deleteOldRequests: vi.fn(),
+  getRecentRequests: vi.fn(),
   storeRequest: vi.fn(),
   getUserAccessByName: vi.fn(),
 }));
@@ -146,5 +154,41 @@ describe("Test /api backend routing", () => {
       "render-error:This username is not whitelisted",
     );
     expect(storeRequestMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Account and replay endpoints", () => {
+  it.each([
+    ["POST", "/api/authenticate?user_key=test-key", "missing code or user_key"],
+    ["POST", "/api/authenticate?code=test-code", "missing code or user_key"],
+    ["GET", "/api/delete-user", "missing user_key"],
+    ["GET", "/api/user-access", "missing user_key"],
+  ])(
+    "%s %s returns 400 for a missing query parameter",
+    async (method, path, body) => {
+      const request = supertest(app);
+      await request[method === "POST" ? "post" : "get"](path).expect(400, body);
+    },
+  );
+
+  it("returns 500 when requests are queued but no replay base URL is configured", async ({
+    onTestFinished,
+  }) => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    onTestFinished(() => {
+      consoleError.mockRestore();
+      vi.unstubAllEnvs();
+    });
+    vi.stubEnv("REPEAT_BASE_URL", undefined);
+    vi.stubEnv("VERCEL_BRANCH_URL", undefined);
+    vi.mocked(getRecentRequests).mockResolvedValueOnce([
+      "/api?username=octocat",
+    ]);
+
+    await supertest(app).post("/api/repeat-recent").expect(500, {
+      error: "Neither REPEAT_BASE_URL nor VERCEL_BRANCH_URL is set.",
+    });
   });
 });

@@ -1,6 +1,7 @@
 {
   "extends": ["../../tsconfig.base.json"],
   "include": [
+    "api/**/*.ts",
     "src/**/*.ts",
     "vitest.config.ts",
     "vitest.config.bench.ts",

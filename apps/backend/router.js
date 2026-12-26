@@ -6,14 +6,14 @@ import {
   wakatime,
 } from "@stats-organization/github-readme-stats-core";
 
-import { default as authenticate } from "./api/authenticate.js";
-import { default as deleteUser } from "./api/delete-user.js";
-import { default as downgrade } from "./api/downgrade.js";
-import { default as repeatRecent } from "./api/repeat-recent.js";
+import { default as authenticate } from "./api/authenticate.ts";
+import { default as deleteUser } from "./api/delete-user.ts";
+import { default as downgrade } from "./api/downgrade.ts";
+import { default as repeatRecent } from "./api/repeat-recent.ts";
 import { default as patInfo } from "./api/status/pat-info.js";
 import { default as statusUp } from "./api/status/up.js";
-import { default as userAccess } from "./api/user-access.js";
-import { default as wakatimeProxy } from "./api/wakatime-proxy.js";
+import { default as userAccess } from "./api/user-access.ts";
+import { default as wakatimeProxy } from "./api/wakatime-proxy.ts";
 import { guardAccess } from "./src/common/access.ts";
 import {
   CACHE_TTL,
