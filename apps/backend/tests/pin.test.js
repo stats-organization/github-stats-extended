@@ -6,14 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../app.js";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
-import { getUserAccessByName, storeRequest } from "../src/common/database.js";
+import { getUserAccessByName, storeRequest } from "../src/common/database.ts";
 
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
   const { mockCore } = await import("./utils.js");
   return mockCore();
 });
 
-vi.mock(import("../src/common/database.js"), async (importOriginal) => ({
+vi.mock(import("../src/common/database.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
   storeRequest: vi.fn(),
   getUserAccessByName: vi.fn(),

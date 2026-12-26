@@ -21,7 +21,7 @@ import {
   setCacheHeaders,
   setErrorCacheHeaders,
 } from "./src/common/cache.ts";
-import { getUserAccessByName, storeRequest } from "./src/common/database.js";
+import { getUserAccessByName, storeRequest } from "./src/common/database.ts";
 
 const getGuardResult = (query, type, id) => {
   const access = guardAccess({

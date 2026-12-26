@@ -45,7 +45,7 @@ beforeAll(async () => {
     getUserAccessByName,
     getUserAccessByKey,
     encryptStoredAccessTokens,
-  } = await import("../src/common/database.js"));
+  } = await import("../src/common/database.ts"));
 });
 
 beforeEach(() => {

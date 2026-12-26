@@ -1,17 +1,34 @@
+import type { IncomingHttpHeaders } from "node:http";
+
 import { logger } from "@stats-organization/github-readme-stats-core";
+import type { Pool } from "pg";
 
 import { AccessTokenCipher, TokenDecryptionError } from "./tokenEncryption.ts";
 
 /** SQLSTATE `undefined_table`, see https://www.postgresql.org/docs/current/errcodes-appendix.html */
 const UNDEFINED_TABLE = "42P01";
 
-export let pool = null;
-if (process.env.POSTGRES_URL) {
+interface UserTokenRow {
+  user_id: string;
+  access_token: string;
+}
+
+interface AuthenticatedUserRow extends UserTokenRow {
+  private_access: boolean;
+}
+
+interface TokenInfo {
+  token: string | null;
+  privateAccess: boolean;
+}
+
+export let pool: Pool | null = null;
+if (process.env["POSTGRES_URL"]) {
   const { Pool } = await import("pg");
   pool = new Pool({
-    connectionString: process.env.POSTGRES_URL,
+    connectionString: process.env["POSTGRES_URL"],
   });
-  if (!process.env.TOKEN_ENCRYPTION_KEY) {
+  if (!process.env["TOKEN_ENCRYPTION_KEY"]) {
     logger.error(
       "TOKEN_ENCRYPTION_KEY is not set: GitHub access tokens are stored in plaintext. " +
         "Generate a key with `openssl rand -base64 32` and set it to encrypt them at rest.",
@@ -19,23 +36,35 @@ if (process.env.POSTGRES_URL) {
   }
 }
 
-/** @type {AccessTokenCipher | null} */
-let cipher = null;
+let cipher: AccessTokenCipher | null = null;
 
 /**
  * Parsed once, on first use, so a bad key only fails the token paths and not every endpoint.
  *
- * @returns {AccessTokenCipher} Cipher for `TOKEN_ENCRYPTION_KEY`
+ * @returns Cipher for `TOKEN_ENCRYPTION_KEY`
  */
-function getCipher() {
+function getCipher(): AccessTokenCipher {
   cipher ??= AccessTokenCipher.fromEnv();
   return cipher;
 }
 
 /**
+ * @param err Error thrown by a query
+ * @returns true if the error says that a table does not exist
+ */
+function isUndefinedTableError(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === UNDEFINED_TABLE
+  );
+}
+
+/**
  * Creates all required tables if they do not exist.
  */
-async function createAllTables() {
+async function createAllTables(): Promise<void> {
   if (!pool) {
     return;
   }
@@ -55,15 +84,23 @@ async function createAllTables() {
   `);
 }
 
+/** The parts of an incoming HTTP request that are stored. */
+interface StorableRequest {
+  url: string;
+  headers?: IncomingHttpHeaders | undefined;
+}
+
 /**
  * Stores or updates a request in the database.
+ *
+ * @param req Incoming request; with the `x-bypass-store` header, `user_requested_at` is left unchanged
  */
-export async function storeRequest(req) {
+export async function storeRequest(req: StorableRequest): Promise<void> {
   if (!pool) {
     return;
   }
 
-  const isBypass = req.headers && req.headers["x-bypass-store"];
+  const isBypass = req.headers?.["x-bypass-store"];
   const insertQuery = isBypass
     ? `
         INSERT INTO requests (request, requested_at)
@@ -81,7 +118,7 @@ export async function storeRequest(req) {
   try {
     await pool.query(insertQuery, [req.url]);
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       await createAllTables();
       // Retry the insert after creating the table
       await pool.query(insertQuery, [req.url]);
@@ -93,8 +130,10 @@ export async function storeRequest(req) {
 
 /**
  * Deletes all requests older than the specified time from the database.
+ *
+ * @param interval Postgres interval, e.g. `"7 days"`
  */
-export async function deleteOldRequests(interval) {
+export async function deleteOldRequests(interval: string): Promise<void> {
   if (!pool) {
     return;
   }
@@ -104,10 +143,10 @@ export async function deleteOldRequests(interval) {
       WHERE user_requested_at < NOW() - INTERVAL '${interval}'
     `;
   try {
-    let result = await pool.query(deleteQuery);
-    console.log(`Deleted ${result.rowCount} old requests.`);
+    const result = await pool.query(deleteQuery);
+    console.log(`Deleted ${result.rowCount ?? 0} old requests.`);
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       console.log("Error deleting requests, table doesn't exist");
     } else {
       throw err;
@@ -118,9 +157,14 @@ export async function deleteOldRequests(interval) {
 /**
  * Fetches all requests which are between minInterval and maxInterval old.
  *
- * @returns {Promise<string[]>} Array of all requests between minInterval and maxInterval old.
+ * @param minInterval Postgres interval, the minimum age
+ * @param maxInterval Postgres interval, the maximum age
+ * @returns Array of all requests between minInterval and maxInterval old.
  */
-export async function getRecentRequests(minInterval, maxInterval) {
+export async function getRecentRequests(
+  minInterval: string,
+  maxInterval: string,
+): Promise<Array<string>> {
   if (!pool) {
     return [];
   }
@@ -132,28 +176,32 @@ export async function getRecentRequests(minInterval, maxInterval) {
         AND requested_at < NOW() - INTERVAL '${minInterval}'
       ORDER BY requested_at ASC
       `;
-  let rows;
   try {
-    ({ rows } = await pool.query(query));
+    const { rows } = await pool.query<{ request: string }>(query);
+    return rows.map((row) => row.request);
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       console.log("Error fetching requests, table doesn't exist");
-    } else {
-      throw err;
+      return [];
     }
+    throw err;
   }
-  return rows.map((row) => row.request);
 }
 
 /**
  * Inserts or updates a user in the database.
  *
- * @param {string} userId GitHub userId (login name)
- * @param {string} accessToken GitHub access token
- * @param {string|null} userKey Optional user key
- * @param {boolean} privateAccess Whether private access was requested
+ * @param userId GitHub userId (login name)
+ * @param accessToken GitHub access token
+ * @param userKey Optional user key
+ * @param privateAccess Whether private access was requested
  */
-export async function storeUser(userId, accessToken, userKey, privateAccess) {
+export async function storeUser(
+  userId: string,
+  accessToken: string,
+  userKey: string | null,
+  privateAccess: boolean,
+): Promise<void> {
   if (!pool) {
     return;
   }
@@ -178,7 +226,7 @@ export async function storeUser(userId, accessToken, userKey, privateAccess) {
   try {
     await pool.query(insertQuery, values);
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       await createAllTables();
       await pool.query(insertQuery, values);
     } else {
@@ -188,10 +236,10 @@ export async function storeUser(userId, accessToken, userKey, privateAccess) {
 }
 
 /**
- * @param {{user_id: string, access_token: string}} row Database row
- * @returns {string | null} Plaintext token, or null if it cannot be decrypted (config errors propagate)
+ * @param row Database row
+ * @returns Plaintext token, or null if it cannot be decrypted (config errors propagate)
  */
-function tryDecrypt(row) {
+function tryDecrypt(row: UserTokenRow): string | null {
   try {
     return getCipher().decrypt(row.access_token, row.user_id);
   } catch (err) {
@@ -204,10 +252,10 @@ function tryDecrypt(row) {
 }
 
 /**
- * @param {{user_id: string, access_token: string, private_access: boolean}} row Database row
- * @returns {{token: string | null, privateAccess: boolean}} token is null when it cannot be decrypted and the user has to log in again
+ * @param row Database row
+ * @returns token is null when it cannot be decrypted and the user has to log in again
  */
-function toUserAccess(row) {
+function toUserAccess(row: AuthenticatedUserRow): TokenInfo {
   return { token: tryDecrypt(row), privateAccess: row.private_access };
 }
 
@@ -216,7 +264,7 @@ function toUserAccess(row) {
  *
  * @param userKey user key of the user which is to be deleted.
  */
-export async function deleteUser(userKey) {
+export async function deleteUser(userKey: string): Promise<void> {
   if (!pool) {
     return;
   }
@@ -228,7 +276,7 @@ export async function deleteUser(userKey) {
   try {
     await pool.query(deleteQuery, [userKey]);
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       console.log("Error deleting user, table doesn't exist");
     } else {
       throw err;
@@ -239,10 +287,12 @@ export async function deleteUser(userKey) {
 /**
  * Fetches token and private access status for a given user_key.
  *
- * @param {string} userKey user key of the user to fetch information for
- * @returns {Promise<{token: string | null, privateAccess: boolean} | null>} token and private access status, null if user not found, token null if they must log in again
+ * @param userKey user key of the user to fetch information for
+ * @returns token and private access status, null if user not found, token null if they must log in again
  */
-export async function getUserAccessByKey(userKey) {
+export async function getUserAccessByKey(
+  userKey: string,
+): Promise<TokenInfo | null> {
   if (!pool) {
     return null;
   }
@@ -254,27 +304,26 @@ export async function getUserAccessByKey(userKey) {
       LIMIT 1
     `;
   try {
-    const { rows } = await pool.query(query, [userKey]);
-    if (rows.length === 0) {
-      return null;
-    }
-    return toUserAccess(rows[0]);
+    const { rows } = await pool.query<AuthenticatedUserRow>(query, [userKey]);
+    const [row] = rows;
+    return row ? toUserAccess(row) : null;
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       return null;
-    } else {
-      throw err;
     }
+    throw err;
   }
 }
 
 /**
  * Fetches token and private access status for a given username.
  *
- * @param {string} userName GitHub username of the user to fetch information for
- * @returns {Promise<{token: string | null, privateAccess: boolean} | null>} token and private access status, null if user not found, token null if they must log in again
+ * @param userName GitHub username of the user to fetch information for
+ * @returns token and private access status, null if user not found, token null if they must log in again
  */
-export async function getUserAccessByName(userName) {
+export async function getUserAccessByName(
+  userName: string,
+): Promise<TokenInfo | null> {
   if (!pool) {
     return null;
   }
@@ -286,17 +335,14 @@ export async function getUserAccessByName(userName) {
       LIMIT 1
     `;
   try {
-    const { rows } = await pool.query(query, [userName]);
-    if (rows.length === 0) {
-      return null;
-    }
-    return toUserAccess(rows[0]);
+    const { rows } = await pool.query<AuthenticatedUserRow>(query, [userName]);
+    const [row] = rows;
+    return row ? toUserAccess(row) : null;
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       return null;
-    } else {
-      throw err;
     }
+    throw err;
   }
 }
 
@@ -304,9 +350,12 @@ export async function getUserAccessByName(userName) {
  * Re-encrypts every stored token that is not yet encrypted with the first key.
  * Covers legacy plaintext rows and rows written with a rotated-out key.
  *
- * @returns {Promise<{encrypted: number, failed: Array<string>}>} Rewritten row count and users whose token could not be read
+ * @returns Rewritten row count and users whose token could not be read
  */
-export async function encryptStoredAccessTokens() {
+export async function encryptStoredAccessTokens(): Promise<{
+  encrypted: number;
+  failed: Array<string>;
+}> {
   if (!pool) {
     throw new Error("POSTGRES_URL is not set");
   }
@@ -317,20 +366,20 @@ export async function encryptStoredAccessTokens() {
     );
   }
 
-  let rows;
+  let rows: Array<UserTokenRow>;
   try {
-    ({ rows } = await pool.query(
+    ({ rows } = await pool.query<UserTokenRow>(
       "SELECT user_id, access_token FROM authenticated_users",
     ));
   } catch (err) {
-    if (err.code === UNDEFINED_TABLE) {
+    if (isUndefinedTableError(err)) {
       return { encrypted: 0, failed: [] };
     }
     throw err;
   }
 
   let encrypted = 0;
-  const failed = [];
+  const failed: Array<string> = [];
 
   for (const row of rows) {
     if (cipher.isCurrent(row.access_token, row.user_id)) {

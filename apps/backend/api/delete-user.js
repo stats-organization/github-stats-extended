@@ -1,6 +1,6 @@
 import { logger } from "@stats-organization/github-readme-stats-core";
 
-import { deleteUser } from "../src/common/database.js";
+import { deleteUser } from "../src/common/database.ts";
 
 /**
  * @param {any} req The request.

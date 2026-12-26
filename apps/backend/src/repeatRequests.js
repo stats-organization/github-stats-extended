@@ -4,7 +4,7 @@ import {
   deleteOldRequests,
   getRecentRequests,
   pool,
-} from "./common/database.js";
+} from "./common/database.ts";
 
 /**
  * Processes URLs with a thread pool of given size using axios.get.

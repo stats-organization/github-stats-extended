@@ -2,7 +2,7 @@
  * @file Re-encrypts every stored access token with the current `TOKEN_ENCRYPTION_KEY`.
  */
 
-import { encryptStoredAccessTokens, pool } from "../src/common/database.js";
+import { encryptStoredAccessTokens, pool } from "../src/common/database.ts";
 
 try {
   const { encrypted, failed } = await encryptStoredAccessTokens();
