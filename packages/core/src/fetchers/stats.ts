@@ -134,11 +134,9 @@ const statsFetcher = async ({
 
   if (extraRepoNodes.length > 0) {
     // deep copy to avoid mutating the response cached by the frontend
-    stats = structuredClone({
-      data: stats.data,
-      statusText: stats.statusText,
-    });
-    stats.data.data.user?.repositories.nodes?.push(...extraRepoNodes);
+    const data = structuredClone(stats.data);
+    data.data.user?.repositories.nodes?.push(...extraRepoNodes);
+    stats = { data, statusText: stats.statusText };
   }
 
   return stats;

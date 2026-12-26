@@ -1,15 +1,24 @@
 import axios from "axios";
-import type { AxiosRequestConfig, AxiosResponse } from "axios";
+import type { AxiosResponse } from "axios";
 
 import type { GraphQLDocument } from "../graphql/graphqlDocument.js";
 
 const GITHUB_GRAPHQL_API = "https://api.github.com/graphql";
 
+/**
+ * Body of a GraphQL response, following the GraphQL spec:
+ * `data` is guaranteed when there are no `errors`; with `errors` it may be partial, null or absent.
+ * Checking `errors` first narrows `data` to the query result.
+ */
+type GraphQLBody<TResult> =
+  | { data: TResult; errors?: never }
+  | {
+      data?: TResult | null;
+      errors: Array<{ type?: string; message?: string }>;
+    };
+
 /** Response of a GraphQL call: the envelope the GitHub API wraps results in. */
-type GraphQLResponse<TResult> = AxiosResponse<{
-  data: TResult;
-  errors?: Array<{ type?: string; message?: string }>;
-}>;
+type GraphQLResponse<TResult> = AxiosResponse<GraphQLBody<TResult>>;
 
 /**
  * @param document Generated query document.
@@ -33,39 +42,5 @@ const createGraphQLFetcher = <TResult, TVariables>(
   };
 };
 
-/** Body of a GraphQL request sent to the GitHub API. */
-interface GraphQLRequest {
-  /** The GraphQL query. */
-  query: string;
-  /** Variables referenced by the query. */
-  variables: Record<string, unknown>;
-}
-
-/**
- * Send an untyped GraphQL request to the GitHub API.
- *
- * @param data Request data.
- * @param headers Request headers.
- * @returns Request response.
- *
- * @description Superseded by {@link createGraphQLFetcher}.
- * Still used by the backend status endpoints for their own `rateLimit` query,
- * and part of this package's published API.
- *
- * @todo consider dropping this once those endpoints post through axios directly,
- * which they already depend on.
- */
-const request = (
-  data: GraphQLRequest,
-  headers: NonNullable<AxiosRequestConfig["headers"]>,
-): Promise<AxiosResponse> => {
-  return axios({
-    url: GITHUB_GRAPHQL_API,
-    method: "post",
-    headers,
-    data,
-  });
-};
-
-export { createGraphQLFetcher, request };
+export { createGraphQLFetcher };
 export type { GraphQLResponse };

@@ -6,7 +6,7 @@ import { logger } from "@stats-organization/github-readme-stats-core";
 import nock from "nock";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import up, { RATE_LIMIT_SECONDS } from "../api/status/up.js";
+import up, { RATE_LIMIT_SECONDS } from "../api/status/up.ts";
 
 const successData = {
   rateLimit: {

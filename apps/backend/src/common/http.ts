@@ -4,7 +4,7 @@
  */
 
 /** Query parameters as produced by the app's query parser (last value wins for duplicates). */
-export type Query = Record<string, string | undefined>;
+type Query = Record<string, string | undefined>;
 
 export interface Request {
   method: string;

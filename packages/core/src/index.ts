@@ -13,7 +13,7 @@ export { clampValue } from "./common/ops.js";
 export { dateDiff } from "./common/date.js";
 
 export { logger } from "./common/log.js";
-export { request } from "./common/http.js";
+export { rateLimitFetcher } from "./fetchers/rate-limit.js";
 
 export type { ApiResult } from "./api/api-result.js";
 
