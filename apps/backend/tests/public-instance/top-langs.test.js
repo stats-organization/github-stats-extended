@@ -48,7 +48,7 @@ afterAll(() => {
 
 describe("Test /api/top-langs contract", () => {
   it("should match the public happy-path response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/top-langs?username=anuraghazra",
@@ -65,7 +65,7 @@ describe("Test /api/top-langs contract", () => {
   });
 
   it("should match the public many-params response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       username: "anuraghazra",
@@ -103,7 +103,7 @@ describe("Test /api/top-langs contract", () => {
   });
 
   it("should match the public missing-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/top-langs");
 
@@ -118,7 +118,7 @@ describe("Test /api/top-langs contract", () => {
   });
 
   it("should render error card in same theme as requested card", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/top-langs?theme=merko");
 
@@ -133,7 +133,7 @@ describe("Test /api/top-langs contract", () => {
   });
 
   it("should match the public blacklisted-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/top-langs?username=renovate-bot",
@@ -152,7 +152,7 @@ describe("Test /api/top-langs contract", () => {
   it("should match the private non-whitelisted username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/top-langs?username=martin-mfg",
@@ -171,7 +171,7 @@ describe("Test /api/top-langs contract", () => {
   it("should match the private missing-username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/top-langs");
 

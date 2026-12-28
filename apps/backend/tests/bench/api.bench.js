@@ -10,7 +10,7 @@ beforeAll(async () => {
   vi.stubEnv("POSTGRES_URL", "");
   vi.stubEnv("WHITELIST", "");
 
-  ({ default: router } = await import("../../router.js"));
+  ({ default: router } = await import("../../router.ts"));
 
   mockGraphQL(data_stats);
 });

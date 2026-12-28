@@ -4,7 +4,7 @@ import { topLangs } from "@stats-organization/github-readme-stats-core";
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { app } from "../app.js";
+import { app } from "../app.ts";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "../src/common/database.ts";
 

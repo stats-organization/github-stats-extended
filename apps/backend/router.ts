@@ -1,3 +1,4 @@
+import type { ApiResult } from "@stats-organization/github-readme-stats-core";
 import {
   api,
   gist,
@@ -22,17 +23,22 @@ import {
   setErrorCacheHeaders,
 } from "./src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "./src/common/database.ts";
+import type { Query, Request, Response } from "./src/common/http.ts";
 
-const getGuardResult = (query, type, id) => {
+const getGuardResult = (
+  query: Query,
+  type: "username" | "gist" | "wakatime",
+  id: string | undefined,
+): ApiResult | null => {
   const access = guardAccess({
     id,
     type,
     colors: {
-      title_color: query.title_color,
-      text_color: query.text_color,
-      bg_color: query.bg_color,
-      border_color: query.border_color,
-      theme: query.theme,
+      title_color: query["title_color"],
+      text_color: query["text_color"],
+      bg_color: query["bg_color"],
+      border_color: query["border_color"],
+      theme: query["theme"],
     },
   });
 
@@ -46,7 +52,9 @@ const getGuardResult = (query, type, id) => {
   };
 };
 
-const getUserPat = async (username) => {
+const getUserPat = async (
+  username: string | undefined,
+): Promise<string | null> => {
   if (!username) {
     return null;
   }
@@ -59,23 +67,23 @@ const getUserPat = async (username) => {
   return userAccess.token;
 };
 
-export default async (req, res) => {
+export default async (req: Request, res: Response): Promise<void> => {
   const url = new URL(req.url, "https://localhost");
 
-  let result;
+  let result: ApiResult | null;
 
   switch (url.pathname) {
     case "/api": {
-      result = getGuardResult(req.query, "username", req.query.username);
+      result = getGuardResult(req.query, "username", req.query["username"]);
       if (!result) {
-        const userPat = await getUserPat(req.query.username);
+        const userPat = await getUserPat(req.query["username"]);
         result = await api(req.query, userPat);
       }
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
         const cacheSeconds = resolveCacheSeconds({
-          requested: parseInt(req.query.cache_seconds, 10),
+          requested: parseInt(req.query["cache_seconds"] ?? "", 10),
           def: CACHE_TTL.STATS_CARD.DEFAULT,
           min: CACHE_TTL.STATS_CARD.MIN,
           max: CACHE_TTL.STATS_CARD.MAX,
@@ -90,14 +98,15 @@ export default async (req, res) => {
       break;
     }
     case "/api/gist":
-      result =
-        getGuardResult(req.query, "gist", req.query.id) ??
-        (await gist(req.query));
+      result = getGuardResult(req.query, "gist", req.query["id"]);
+      if (!result) {
+        result = await gist(req.query);
+      }
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
         const cacheSeconds = resolveCacheSeconds({
-          requested: parseInt(req.query.cache_seconds, 10),
+          requested: parseInt(req.query["cache_seconds"] ?? "", 10),
           def: CACHE_TTL.GIST_CARD.DEFAULT,
           min: CACHE_TTL.GIST_CARD.MIN,
           max: CACHE_TTL.GIST_CARD.MAX,
@@ -111,16 +120,16 @@ export default async (req, res) => {
       }
       break;
     case "/api/pin": {
-      result = getGuardResult(req.query, "username", req.query.username);
+      result = getGuardResult(req.query, "username", req.query["username"]);
       if (!result) {
-        const userPat = await getUserPat(req.query.username);
+        const userPat = await getUserPat(req.query["username"]);
         result = await pin(req.query, userPat);
       }
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
         const cacheSeconds = resolveCacheSeconds({
-          requested: parseInt(req.query.cache_seconds, 10),
+          requested: parseInt(req.query["cache_seconds"] ?? "", 10),
           def: CACHE_TTL.PIN_CARD.DEFAULT,
           min: CACHE_TTL.PIN_CARD.MIN,
           max: CACHE_TTL.PIN_CARD.MAX,
@@ -135,16 +144,16 @@ export default async (req, res) => {
       break;
     }
     case "/api/top-langs": {
-      result = getGuardResult(req.query, "username", req.query.username);
+      result = getGuardResult(req.query, "username", req.query["username"]);
       if (!result) {
-        const userPat = await getUserPat(req.query.username);
+        const userPat = await getUserPat(req.query["username"]);
         result = await topLangs(req.query, userPat);
       }
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
         const cacheSeconds = resolveCacheSeconds({
-          requested: parseInt(req.query.cache_seconds, 10),
+          requested: parseInt(req.query["cache_seconds"] ?? "", 10),
           def: CACHE_TTL.TOP_LANGS_CARD.DEFAULT,
           min: CACHE_TTL.TOP_LANGS_CARD.MIN,
           max: CACHE_TTL.TOP_LANGS_CARD.MAX,
@@ -159,14 +168,15 @@ export default async (req, res) => {
       break;
     }
     case "/api/wakatime":
-      result =
-        getGuardResult(req.query, "wakatime", req.query.username) ??
-        (await wakatime(req.query));
+      result = getGuardResult(req.query, "wakatime", req.query["username"]);
+      if (!result) {
+        result = await wakatime(req.query);
+      }
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
         const cacheSeconds = resolveCacheSeconds({
-          requested: parseInt(req.query.cache_seconds, 10),
+          requested: parseInt(req.query["cache_seconds"] ?? "", 10),
           def: CACHE_TTL.WAKATIME_CARD.DEFAULT,
           min: CACHE_TTL.WAKATIME_CARD.MIN,
           max: CACHE_TTL.WAKATIME_CARD.MAX,

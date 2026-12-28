@@ -2,19 +2,19 @@ import path from "path";
 
 import express from "express";
 
-import router from "./router.js";
+import router from "./router.ts";
 
 export const app = express();
 
 // Use the last value for duplicate query parameters instead of Express's default `string[]`.
-app.set("query parser", (str) =>
+app.set("query parser", (str: string | undefined) =>
   Object.assign(
-    Object.create(null),
+    Object.create(null) as Record<string, string>,
     Object.fromEntries(new URLSearchParams(str ?? "")),
   ),
 );
 
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.redirect("/frontend/docs/");
 });
 

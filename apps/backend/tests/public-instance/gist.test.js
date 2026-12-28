@@ -48,7 +48,7 @@ afterAll(() => {
 
 describe("Test /api/gist contract", () => {
   it("should match the public happy-path response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/gist?id=happy-gist-id");
 
@@ -63,7 +63,7 @@ describe("Test /api/gist contract", () => {
   });
 
   it("should match the public many-params response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       id: "happy-gist-id",
@@ -95,7 +95,7 @@ describe("Test /api/gist contract", () => {
   });
 
   it("should match the public missing-id response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/gist");
 
@@ -112,7 +112,7 @@ describe("Test /api/gist contract", () => {
   it("should match the private missing-id response snapshot", async () => {
     vi.stubEnv("GIST_WHITELIST", "allowed-gist-id");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/gist");
 

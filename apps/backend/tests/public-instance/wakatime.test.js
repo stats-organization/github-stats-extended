@@ -51,7 +51,7 @@ afterAll(() => {
 
 describe("Test /api/wakatime contract", () => {
   it("should match the public happy-path response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/wakatime?username=anuraghazra",
@@ -73,7 +73,7 @@ describe("Test /api/wakatime contract", () => {
       .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
       .reply(200, wakaTimeData);
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       username: "anuraghazra",
@@ -111,7 +111,7 @@ describe("Test /api/wakatime contract", () => {
   });
 
   it("should match the public missing-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/wakatime");
 
@@ -126,7 +126,7 @@ describe("Test /api/wakatime contract", () => {
   });
 
   it("should render error card in same theme as requested card", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/wakatime?theme=merko");
 
@@ -146,7 +146,7 @@ describe("Test /api/wakatime contract", () => {
       .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
       .reply(200, wakaTimeProfileNotPublicData);
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/wakatime?username=anuraghazra",
@@ -165,7 +165,7 @@ describe("Test /api/wakatime contract", () => {
   it("should match the private non-whitelisted username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/wakatime?username=martin-mfg",
@@ -184,7 +184,7 @@ describe("Test /api/wakatime contract", () => {
   it("should match the private missing-username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/wakatime");
 

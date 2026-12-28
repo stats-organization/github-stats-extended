@@ -48,7 +48,7 @@ afterAll(() => {
 
 describe("Test /api contract", () => {
   it("should match the public happy-path response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api?username=anuraghazra");
 
@@ -63,7 +63,7 @@ describe("Test /api contract", () => {
   });
 
   it("should match the public many-params response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       username: "anuraghazra",
@@ -105,7 +105,7 @@ describe("Test /api contract", () => {
   });
 
   it("should match the gradient-background response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       username: "anuraghazra",
@@ -126,7 +126,7 @@ describe("Test /api contract", () => {
   });
 
   it("should match the public missing-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api");
 
@@ -141,7 +141,7 @@ describe("Test /api contract", () => {
   });
 
   it("should render error card in same theme as requested card", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api?theme=merko");
 
@@ -156,7 +156,7 @@ describe("Test /api contract", () => {
   });
 
   it("should match the public blacklisted-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api?username=renovate-bot");
 
@@ -173,7 +173,7 @@ describe("Test /api contract", () => {
   it("should match the private missing-username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api");
 

@@ -49,7 +49,7 @@ afterAll(() => {
 
 describe("Test /api/pin contract", () => {
   it("should match the public happy-path response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/pin?username=anuraghazra&repo=convoychat",
@@ -72,7 +72,7 @@ describe("Test /api/pin contract", () => {
     nock.cleanAll();
     mockGraphQL(archived_data_user);
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/pin?username=anuraghazra&repo=convoychat",
@@ -115,7 +115,7 @@ describe("Test /api/pin contract", () => {
       )
       .reply(200, { total_count: 5678 });
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const params = new URLSearchParams({
       username: "anuraghazra",
@@ -150,7 +150,7 @@ describe("Test /api/pin contract", () => {
   });
 
   it("should match the public missing-params response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/pin");
 
@@ -165,7 +165,7 @@ describe("Test /api/pin contract", () => {
   });
 
   it("should render error card in same theme as requested card", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/pin?theme=merko");
 
@@ -180,7 +180,7 @@ describe("Test /api/pin contract", () => {
   });
 
   it("should match the public blacklisted-username response snapshot", async () => {
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse(
       "/api/pin?username=renovate-bot&repo=convoychat",
@@ -199,7 +199,7 @@ describe("Test /api/pin contract", () => {
   it("should match the private non-whitelisted username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/pin?username=martin-mfg");
 
@@ -216,7 +216,7 @@ describe("Test /api/pin contract", () => {
   it("should match the private missing-username response snapshot", async () => {
     vi.stubEnv("WHITELIST", "anuraghazra");
 
-    const { default: router } = await import("../../router.js");
+    const { default: router } = await import("../../router.ts");
 
     const { req, res } = createRequestResponse("/api/pin");
 

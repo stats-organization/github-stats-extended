@@ -1,12 +1,6 @@
 {
   "extends": ["../../tsconfig.base.json"],
-  "include": [
-    "api/**/*.ts",
-    "src/**/*.ts",
-    "vitest.config.ts",
-    "vitest.config.bench.ts",
-    "vitest.config.e2e.ts"
-  ],
+  "include": ["**/*.ts"],
   "compilerOptions": {
     // Allow TS files to import the remaining JS files
     "allowJs": true,

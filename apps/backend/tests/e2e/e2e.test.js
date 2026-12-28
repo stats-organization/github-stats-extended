@@ -180,7 +180,7 @@ beforeAll(async () => {
   vi.stubEnv("PAT_1", "dummyPAT1");
   vi.stubEnv("PAT_2", "dummyPAT2");
 
-  ({ default: router } = await import("../../router.js"));
+  ({ default: router } = await import("../../router.ts"));
 
   nock("https://api.github.com", { allowUnmocked: true })
     .persist()

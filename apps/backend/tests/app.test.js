@@ -3,10 +3,10 @@
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { app } from "../app.js";
-import router from "../router.js";
+import { app } from "../app.ts";
+import router from "../router.ts";
 
-vi.mock(import("../router.js"), () => ({
+vi.mock(import("../router.ts"), () => ({
   default: vi.fn(async (_req, res) => {
     res.status(200).send("ok");
   }),

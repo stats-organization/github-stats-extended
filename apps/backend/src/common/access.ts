@@ -9,9 +9,7 @@ const NOT_WHITELISTED_USERNAME_MESSAGE = "This username is not whitelisted";
 const NOT_WHITELISTED_GIST_MESSAGE = "This gist ID is not whitelisted";
 const BLACKLISTED_MESSAGE = "This username is blacklisted";
 
-const IDENTIFIER_TYPES = ["username", "gist", "wakatime"] as const;
-
-type IdentifierType = (typeof IDENTIFIER_TYPES)[number];
+type IdentifierType = "username" | "gist" | "wakatime";
 
 /** Color options for the error card. */
 interface CardColors {
@@ -38,17 +36,10 @@ const guardAccess = ({
   type,
   colors,
 }: {
-  id: string;
+  id: string | undefined;
   type: IdentifierType;
   colors: CardColors;
 }): GuardResult => {
-  // Callers are still JS, so the type is not guaranteed at runtime.
-  if (!(IDENTIFIER_TYPES as ReadonlyArray<string>).includes(type)) {
-    throw new Error(
-      'Invalid type. Expected "username", "gist", or "wakatime".',
-    );
-  }
-
   const config = getConfig();
   const currentWhitelist =
     type === "gist" ? config.gistWhitelist : config.whitelist;
@@ -57,7 +48,10 @@ const guardAccess = ({
       ? NOT_WHITELISTED_GIST_MESSAGE
       : NOT_WHITELISTED_USERNAME_MESSAGE;
 
-  if (Array.isArray(currentWhitelist) && !currentWhitelist.includes(id)) {
+  if (
+    Array.isArray(currentWhitelist) &&
+    (id === undefined || !currentWhitelist.includes(id))
+  ) {
     const result = renderError({
       message: notWhitelistedMsg,
       secondaryMessage: "Please deploy your own instance",
@@ -72,6 +66,7 @@ const guardAccess = ({
   if (
     type === "username" &&
     currentWhitelist === undefined &&
+    id !== undefined &&
     blacklist.includes(id)
   ) {
     const result = renderError({
