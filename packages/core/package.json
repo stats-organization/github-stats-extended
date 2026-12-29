@@ -87,13 +87,13 @@
     "@testing-library/jest-dom": "8.0.0",
     "@uppercod/css-to-object": "1.1.1",
     "graphql": "16.14.2",
-    "js-yaml": "5.5.0",
+    "js-yaml": "5.6.1",
     "jsdom": "catalog:default",
     "nock": "catalog:default",
     "vitest": "catalog:default"
   },
   "dependencies": {
     "axios": "catalog:default",
-    "emoji-name-map": "^2.0.3"
+    "emoji-name-map": "^2.0.5"
   }
 }
