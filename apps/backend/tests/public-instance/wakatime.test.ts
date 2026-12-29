@@ -1,0 +1,203 @@
+import { logger } from "@stats-organization/github-readme-stats-core";
+import nock from "nock";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+
+import {
+  createRequestResponse,
+  getBody,
+  normalizeSvg,
+  wakaTimeData,
+} from "../utils.ts";
+
+const wakaTimeProfileNotPublicData = {
+  data: {
+    viewer: {
+      gist: null,
+    },
+  },
+};
+
+beforeEach(() => {
+  vi.stubEnv("CACHE_SECONDS", "");
+  vi.stubEnv("GIST_WHITELIST", "");
+  vi.stubEnv("POSTGRES_URL", "");
+  vi.stubEnv("WHITELIST", "");
+
+  nock("https://wakatime.com")
+    .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
+    .reply(200, wakaTimeData);
+});
+
+beforeAll(() => {
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  vi.spyOn(logger, "error").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  // modules may cache environment variables, so we need to reset them
+  vi.resetModules();
+});
+
+afterAll(() => {
+  vi.restoreAllMocks();
+});
+
+describe("Test /api/wakatime contract", () => {
+  it("should match the public happy-path response snapshot", async () => {
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse(
+      "/api/wakatime?username=anuraghazra",
+    );
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should match the public many-params response snapshot", async () => {
+    nock.cleanAll(); // to verify api_domain param is working
+    nock("https://wakatime.local")
+      .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
+      .reply(200, wakaTimeData);
+
+    const { default: router } = await import("../../router.ts");
+
+    const params = new URLSearchParams({
+      username: "anuraghazra",
+      theme: "vue",
+      theme_light: "radical",
+      theme_dark: "cobalt",
+      title_color: "123456",
+      title_color_light: "ff3456",
+      title_color_dark: "ff6543",
+      text_color: "abcdef",
+      card_width: "620",
+      custom_title: "a custom title",
+      layout: "compact",
+      langs_count: "3",
+      hide: "other",
+      api_domain: "wakatime.local",
+      border_radius: "12",
+      border_color: "fedcba",
+      display_format: "percent",
+      disable_animations: "true",
+    });
+
+    const { req, res } = createRequestResponse(
+      `/api/wakatime?${params.toString()}`,
+    );
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should match the public missing-username response snapshot", async () => {
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse("/api/wakatime");
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should render error card in same theme as requested card", async () => {
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse("/api/wakatime?theme=merko");
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should match the public inaccessible-profile response snapshot", async () => {
+    nock.cleanAll();
+    nock("https://wakatime.com")
+      .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
+      .reply(200, wakaTimeProfileNotPublicData);
+
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse(
+      "/api/wakatime?username=anuraghazra",
+    );
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should match the private non-whitelisted username response snapshot", async () => {
+    vi.stubEnv("WHITELIST", "anuraghazra");
+
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse(
+      "/api/wakatime?username=martin-mfg",
+    );
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+
+  it("should match the private missing-username response snapshot", async () => {
+    vi.stubEnv("WHITELIST", "anuraghazra");
+
+    const { default: router } = await import("../../router.ts");
+
+    const { req, res } = createRequestResponse("/api/wakatime");
+
+    await router(req, res);
+
+    expect(res.end).toHaveBeenCalledOnce();
+
+    expect({
+      headers: res.setHeader.mock.calls,
+      content: normalizeSvg(getBody(res)),
+    }).toMatchSnapshot();
+  });
+});

@@ -1,14 +1,6 @@
 {
   "extends": ["../../tsconfig.base.json"],
-  "include": [
-    ".astro/types.d.ts",
-    "src",
-    "src/**/*.json",
-    "e2e",
-    "astro.config.ts",
-    "vitest.config.ts",
-    "playwright.config.ts"
-  ],
+  "include": ["*.ts", ".astro/types.d.ts", "src", "src/**/*.json", "e2e"],
   "compilerOptions": {
     "lib": ["DOM", "ESNext"],
     "module": "esnext",

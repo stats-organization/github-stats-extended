@@ -1,0 +1,6 @@
+query rateLimit {
+  rateLimit {
+    remaining
+    resetAt
+  }
+}

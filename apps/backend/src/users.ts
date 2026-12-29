@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { storeUser } from "./common/database.js";
+import { storeUser } from "./common/database.ts";
 
 interface GitHubUserResponse {
   login?: string;

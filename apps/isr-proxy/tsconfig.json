@@ -1,6 +1,6 @@
 {
   "extends": ["../../tsconfig.base.json"],
-  "include": [".vercel/**/*.mts", "tests", "vitest.config.ts"],
+  "include": [".vercel/**/*.mts", "**/*"],
   "compilerOptions": {
     // The function is deployed to Vercel as-is and run with Node.js type stripping
     "erasableSyntaxOnly": true,

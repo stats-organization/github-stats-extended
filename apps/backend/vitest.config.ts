@@ -6,10 +6,7 @@ export default defineProject({
   },
   test: {
     environment: "jsdom",
-    include: [
-      "./tests/*.test.{ts,js}",
-      "./tests/public-instance/*.test.{ts,js}",
-    ],
-    setupFiles: ["./tests/_setup.js"],
+    include: ["./tests/*.test.ts", "./tests/public-instance/*.test.ts"],
+    setupFiles: ["./tests/_setup.ts"],
   },
 });

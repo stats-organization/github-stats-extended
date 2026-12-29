@@ -6,7 +6,7 @@ import {
   toGitHubDateTime,
 } from "../src/common/date.js";
 
-describe("Test date.js", () => {
+describe("Test date.ts", () => {
   it("should test dateDiff", () => {
     const a = new Date("2020-01-01T00:10:00Z");
     const b = new Date("2020-01-01T00:00:00Z");

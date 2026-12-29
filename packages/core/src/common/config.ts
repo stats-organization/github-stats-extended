@@ -5,7 +5,7 @@ interface PersonalAccessToken {
   value: string;
 }
 
-interface Config {
+export interface Config {
   whitelist: Array<string> | undefined;
   gistWhitelist: Array<string> | undefined;
   excludeRepositories: Array<string>;
