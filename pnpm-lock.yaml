@@ -306,8 +306,8 @@ importers:
         specifier: catalog:default
         version: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       axios-cache-interceptor:
-        specifier: ^1.13.3
-        version: 1.13.3(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))
+        specifier: ^1.13.4
+        version: 1.13.4(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -2382,8 +2382,8 @@ packages:
     resolution: {integrity: sha512-ooviqdwwgfIfNmDwo94wlshcdzfO64XV0Cg6oDsDYBJfITDz1EngD2z7DkbvCWn+XIMsIqW27sEVF6qcpJrRcg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  axios-cache-interceptor@1.13.3:
-    resolution: {integrity: sha512-6aK+nKtXrTSiWyEYEJ/WpOJ3xUn76wTWszWvN2ved/nOazu0ogBH7Tt5u0wUUpcFBFag7gVJpJhik+zF+r1A7Q==}
+  axios-cache-interceptor@1.13.4:
+    resolution: {integrity: sha512-jk1pjlxo1BSoYQjB6WrPPRSs5RQXnVCgwYQo0zmEX38aeTcNPClo1f0yomtnbvXIDXUo5+vSwYppH2A+XgtglQ==}
     engines: {node: '>=12'}
     peerDependencies:
       axios: ^1.19.0
@@ -4872,10 +4872,6 @@ packages:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
     engines: {node: '>=20'}
 
-  whatwg-url@17.3.0:
-    resolution: {integrity: sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==}
-    engines: {node: ^22.14.0 || >=24.0.0}
-
   whatwg-url@17.3.2:
     resolution: {integrity: sha512-geKklwTwLAni5atRuPoIyfEM4UnKir8/tK6UuloFwdtsZzf/7AHzqlKg0CAuY+ofhevq26WEub66RWVn9TTAAg==}
     engines: {node: ^22.14.0 || >=24.0.0}
@@ -6839,7 +6835,7 @@ snapshots:
 
   auto-bind@5.0.1: {}
 
-  axios-cache-interceptor@1.13.3(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)):
+  axios-cache-interceptor@1.13.4(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)):
     dependencies:
       axios: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       cache-parser: 1.2.6
@@ -7039,7 +7035,7 @@ snapshots:
   data-urls@8.0.0(@noble/hashes@1.8.0):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0(@noble/hashes@1.8.0)
+      whatwg-url: 17.3.2(@noble/hashes@1.8.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -9889,14 +9885,6 @@ snapshots:
   webidl-conversions@8.0.1: {}
 
   whatwg-mimetype@5.0.0: {}
-
-  whatwg-url@17.3.0(@noble/hashes@1.8.0):
-    dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
-      tr46: 7.0.0
-      webidl-conversions: 8.0.1
-    transitivePeerDependencies:
-      - '@noble/hashes'
 
   whatwg-url@17.3.2(@noble/hashes@1.8.0):
     dependencies:
