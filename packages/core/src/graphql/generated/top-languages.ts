@@ -1,10 +1,10 @@
 // Generated file — see .github/CONTRIBUTING.md
 
-/** Internal type. DO NOT USE DIRECTLY. */
-type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 import type * as Types from "./common.js";
 
 import { graphqlDocument } from "../graphqlDocument.js";
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type TopLanguageFragment = {
   size: number;
   node: { color: string | null; name: string };
