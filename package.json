@@ -19,7 +19,7 @@
     "knip": "6.56.2",
     "lint-staged": "17.7.1",
     "prettier": "3.10.1",
-    "turbo": "2.11.10",
+    "turbo": "2.11.17",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vitest": "catalog:default"
