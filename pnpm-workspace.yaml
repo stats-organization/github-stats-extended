@@ -4,7 +4,7 @@ packages:
 
 catalog:
   "@vitest/coverage-v8": 5.0.0
-  axios: ^1.22.0
+  axios: ^1.23.0
   jsdom: 31.3.0
   nock: 15.0.7
   vitest: 5.0.0
