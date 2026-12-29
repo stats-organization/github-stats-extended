@@ -168,8 +168,8 @@ catalogs:
       specifier: 5.0.0
       version: 5.0.0
     axios:
-      specifier: ^1.22.0
-      version: 1.22.0
+      specifier: ^1.23.0
+      version: 1.23.0
     jsdom:
       specifier: 31.3.0
       version: 31.3.0
@@ -252,7 +252,7 @@ importers:
         version: link:../../packages/core
       axios:
         specifier: catalog:default
-        version: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@10.2.2)
@@ -304,10 +304,10 @@ importers:
         version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)
       axios:
         specifier: catalog:default
-        version: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       axios-cache-interceptor:
         specifier: ^1.13.4
-        version: 1.13.4(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))
+        version: 1.13.4(axios@1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -358,7 +358,7 @@ importers:
     dependencies:
       axios:
         specifier: catalog:default
-        version: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       emoji-name-map:
         specifier: ^2.0.5
         version: 2.0.5
@@ -2258,8 +2258,8 @@ packages:
     peerDependencies:
       axios: ^1.19.0
 
-  axios@1.22.0:
-    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
+  axios@1.23.0:
+    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -6595,16 +6595,16 @@ snapshots:
 
   auto-bind@5.0.1: {}
 
-  axios-cache-interceptor@1.13.4(axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)):
+  axios-cache-interceptor@1.13.4(axios@1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)):
     dependencies:
-      axios: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      axios: 1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       cache-parser: 1.2.6
       fast-defer: 1.1.9
       http-vary: 1.0.3
       object-code: 2.0.0
       try: 1.0.3
 
-  axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
+  axios@1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3(supports-color@10.2.2))
       form-data: 4.0.6
