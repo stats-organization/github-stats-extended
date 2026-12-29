@@ -2,8 +2,6 @@
   "extends": ["../../tsconfig.base.json"],
   "include": ["**/*.ts"],
   "compilerOptions": {
-    // Allow TS files to import the remaining JS files
-    "allowJs": true,
     // The backend is not built; Node.js runs the TS files with type stripping
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,

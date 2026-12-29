@@ -7,6 +7,7 @@ import { randomBytes } from "node:crypto";
 import { logger } from "@stats-organization/github-readme-stats-core";
 import {
   afterAll,
+  assert,
   beforeAll,
   beforeEach,
   describe,
@@ -15,6 +16,7 @@ import {
   vi,
 } from "vitest";
 
+import type * as Database from "../src/common/database.ts";
 import { AccessTokenCipher } from "../src/common/tokenEncryption.ts";
 
 const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }));
@@ -22,19 +24,37 @@ const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }));
 vi.mock(import("pg"), () => {
   class Pool {
     query = queryMock;
+    end = vi.fn();
   }
 
-  return { default: { Pool }, Pool };
+  return { Pool };
 });
+
+/**
+ * Reads the arguments of a `pool.query` call.
+ *
+ * @param index Index of the call.
+ * @returns SQL text and values of the call.
+ */
+const getQueryCall = (
+  index: number,
+): [sql: string, values: ReadonlyArray<unknown>] => {
+  const call = queryMock.mock.calls[index];
+  if (!call) {
+    throw new Error(`pool.query was called less than ${index + 1} times`);
+  }
+  const [sql, values = []] = call as [string, ReadonlyArray<unknown>?];
+  return [sql, values];
+};
 
 const KEY = randomBytes(32);
 const OLD_KEY = randomBytes(32);
 const cipher = new AccessTokenCipher([KEY]);
 
-let storeUser,
-  getUserAccessByName,
-  getUserAccessByKey,
-  encryptStoredAccessTokens;
+let storeUser: typeof Database.storeUser,
+  getUserAccessByName: typeof Database.getUserAccessByName,
+  getUserAccessByKey: typeof Database.getUserAccessByKey,
+  encryptStoredAccessTokens: typeof Database.encryptStoredAccessTokens;
 
 beforeAll(async () => {
   vi.stubEnv("POSTGRES_URL", "postgres://user:password@localhost:5432/test");
@@ -56,7 +76,7 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-const row = (user_id, access_token, private_access = true) => ({
+const row = (user_id: string, access_token: string, private_access = true) => ({
   user_id,
   access_token,
   private_access,
@@ -66,7 +86,7 @@ describe("Test database access token storage", () => {
   it("should never send the plaintext token to Postgres", async () => {
     await storeUser("anuraghazra", "gho_secret", "user-key", true);
 
-    const [, values] = queryMock.mock.calls[0];
+    const [, values] = getQueryCall(0);
     expect(values).toEqual([
       "anuraghazra",
       expect.stringMatching(/^gse\.v1\./),
@@ -78,7 +98,11 @@ describe("Test database access token storage", () => {
 
   it("should decrypt the token when reading it back", async () => {
     await storeUser("anuraghazra", "gho_secret", "user-key", true);
-    const [, [, storedToken]] = queryMock.mock.calls[0];
+    const [, [, storedToken]] = getQueryCall(0);
+    assert(
+      typeof storedToken === "string",
+      "Expected stored token to be a string",
+    );
     queryMock.mockResolvedValue({ rows: [row("anuraghazra", storedToken)] });
 
     await expect(getUserAccessByName("anuraghazra")).resolves.toEqual({
@@ -103,7 +127,7 @@ describe("Test database access token storage", () => {
   });
 
   it("should return a null token when it cannot be decrypted", async () => {
-    const error = vi.spyOn(logger, "error").mockImplementation(() => {});
+    const error = vi.spyOn(logger, "error").mockImplementation(() => undefined);
     queryMock.mockResolvedValue({
       rows: [row("anuraghazra", "gse.v1.aaa.bbb.ccc")],
     });
@@ -120,7 +144,7 @@ describe("Test database access token storage", () => {
   });
 
   it("should re-encrypt only the tokens not yet on the current key", async () => {
-    vi.spyOn(logger, "error").mockImplementation(() => {});
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const current = cipher.encrypt("gho_current", "rickstaa");
     const old = new AccessTokenCipher([OLD_KEY]).encrypt("gho_old", "qwerty");
     queryMock
@@ -139,11 +163,16 @@ describe("Test database access token storage", () => {
     });
 
     expect(queryMock).toHaveBeenCalledTimes(2);
-    const [sql, values] = queryMock.mock.calls[1];
+    const [sql, values] = getQueryCall(1);
     // compare-and-swap on the value that was read
     expect(sql).toMatch(/AND access_token = \$3/);
     expect(values[0]).toBe("anuraghazra");
-    expect(cipher.decrypt(values[1], "anuraghazra")).toBe("gho_legacy");
+    const storedToken = values[1];
+    assert(
+      typeof storedToken === "string",
+      "Expected stored token to be a string",
+    );
+    expect(cipher.decrypt(storedToken, "anuraghazra")).toBe("gho_legacy");
     expect(values[2]).toBe("gho_legacy");
     vi.restoreAllMocks();
   });

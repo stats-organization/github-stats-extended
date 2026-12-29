@@ -1,5 +1,3 @@
-// @ts-check
-
 import { getConfig, gist } from "@stats-organization/github-readme-stats-core";
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +6,10 @@ import { app } from "../app.ts";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "../src/common/database.ts";
 
+import { mockConfig } from "./utils.ts";
+
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
-  const { mockCore } = await import("./utils.js");
+  const { mockCore } = await import("./utils.ts");
   return mockCore();
 });
 
@@ -36,11 +36,11 @@ const errorCacheHeader =
 
 beforeEach(() => {
   gistMock.mockReset();
-  getConfigMock.mockReset().mockReturnValue({});
+  getConfigMock.mockReset().mockReturnValue(mockConfig());
   storeRequestMock.mockReset().mockResolvedValue(undefined);
   getUserAccessByNameMock.mockReset().mockResolvedValue(null);
   // CACHE_SECONDS is not set here, this is just to safeguard against CACHE_SECONDS being set externally
-  delete process.env.CACHE_SECONDS;
+  delete process.env["CACHE_SECONDS"];
 });
 
 describe("Test /api/gist backend routing", () => {
@@ -61,7 +61,7 @@ describe("Test /api/gist backend routing", () => {
       theme: "dark",
     });
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe("mock-gist-svg");
+    expect(res.body).toStrictEqual(Buffer.from("mock-gist-svg"));
     expect(storeRequestMock).toHaveBeenCalledOnce();
   });
 
@@ -81,7 +81,7 @@ describe("Test /api/gist backend routing", () => {
       id: "bbfce31e0217a3689c8d961a356cb10d",
     });
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe("temporary-error-svg");
+    expect(res.body).toStrictEqual(Buffer.from("temporary-error-svg"));
     expect(storeRequestMock).toHaveBeenCalledOnce();
   });
 
@@ -101,12 +101,14 @@ describe("Test /api/gist backend routing", () => {
       id: "bbfce31e0217a3689c8d961a356cb10d",
     });
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe("permanent-error-svg");
+    expect(res.body).toStrictEqual(Buffer.from("permanent-error-svg"));
     expect(storeRequestMock).not.toHaveBeenCalled();
   });
 
   it("should reject non-whitelisted gist ids before calling core logic", async () => {
-    getConfigMock.mockReturnValue({ gistWhitelist: ["allowed-gist-id"] });
+    getConfigMock.mockReturnValue(
+      mockConfig({ gistWhitelist: ["allowed-gist-id"] }),
+    );
 
     const res = await supertest(app)
       .get("/api/gist?id=blocked-gist-id")
@@ -116,8 +118,8 @@ describe("Test /api/gist backend routing", () => {
 
     expect(gistMock).not.toHaveBeenCalled();
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe(
-      "render-error:This gist ID is not whitelisted",
+    expect(res.body).toStrictEqual(
+      Buffer.from("render-error:This gist ID is not whitelisted"),
     );
     expect(storeRequestMock).not.toHaveBeenCalled();
   });

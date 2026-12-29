@@ -167,14 +167,6 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/backend/**/*.{js}"],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-      },
-    },
-  },
-  {
     files: ["apps/frontend/**/*.{js,jsx,ts,tsx}"],
     ...eslintReact.configs["recommended-typescript"],
   },

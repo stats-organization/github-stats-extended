@@ -1,5 +1,3 @@
-// @ts-check
-
 import { logger } from "@stats-organization/github-readme-stats-core";
 import nock from "nock";
 import {
@@ -16,12 +14,12 @@ import {
 import {
   createRequestResponse,
   data_user,
+  getBody,
   mockGraphQL,
   normalizeSvg,
-} from "../utils.js";
+} from "../utils.ts";
 
-/** @type {Array<string>} */
-let graphqlRequests;
+let graphqlRequests: Array<string>;
 
 beforeEach(() => {
   vi.stubEnv("CACHE_SECONDS", "");
@@ -33,8 +31,8 @@ beforeEach(() => {
 });
 
 beforeAll(() => {
-  vi.spyOn(logger, "log").mockImplementation(() => {});
-  vi.spyOn(logger, "error").mockImplementation(() => {});
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  vi.spyOn(logger, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -61,12 +59,12 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
   it("should match the public archived-repo response snapshot", async () => {
-    let archived_data_user = structuredClone(data_user);
+    const archived_data_user = structuredClone(data_user);
     archived_data_user.data.user.repository.isArchived = true;
 
     nock.cleanAll();
@@ -84,7 +82,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -145,7 +143,7 @@ describe("Test /api/pin contract", () => {
     expect({
       graphqlRequest: graphqlRequests[0],
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -160,7 +158,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -175,7 +173,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -192,7 +190,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -209,7 +207,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -226,7 +224,7 @@ describe("Test /api/pin contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 });

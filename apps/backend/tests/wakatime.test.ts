@@ -1,6 +1,4 @@
-// @ts-check
-
-import { pin } from "@stats-organization/github-readme-stats-core";
+import { wakatime } from "@stats-organization/github-readme-stats-core";
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,7 +7,7 @@ import { CACHE_TTL, DURATIONS } from "../src/common/cache.ts";
 import { getUserAccessByName, storeRequest } from "../src/common/database.ts";
 
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
-  const { mockCore } = await import("./utils.js");
+  const { mockCore } = await import("./utils.ts");
   return mockCore();
 });
 
@@ -19,47 +17,43 @@ vi.mock(import("../src/common/database.ts"), async (importOriginal) => ({
   getUserAccessByName: vi.fn(),
 }));
 
-const pinMock = vi.mocked(pin);
+const wakatimeMock = vi.mocked(wakatime);
 const storeRequestMock = vi.mocked(storeRequest);
 const getUserAccessByNameMock = vi.mocked(getUserAccessByName);
 
 const defaultCacheHeader =
-  `max-age=${CACHE_TTL.PIN_CARD.DEFAULT}, ` +
-  `s-maxage=${CACHE_TTL.PIN_CARD.DEFAULT}, ` +
+  `max-age=${CACHE_TTL.WAKATIME_CARD.DEFAULT}, ` +
+  `s-maxage=${CACHE_TTL.WAKATIME_CARD.DEFAULT}, ` +
   `stale-while-revalidate=${DURATIONS.ONE_DAY}`;
 
 beforeEach(() => {
-  pinMock.mockReset();
+  wakatimeMock.mockReset();
   storeRequestMock.mockReset().mockResolvedValue(undefined);
   getUserAccessByNameMock.mockReset().mockResolvedValue(null);
   // CACHE_SECONDS is not set here, this is just to safeguard against CACHE_SECONDS being set externally
-  delete process.env.CACHE_SECONDS;
+  delete process.env["CACHE_SECONDS"];
 });
 
-describe("Test /api/pin backend routing", () => {
-  it("happy path should pass query params and user PAT, respond with pin content and persist request", async () => {
-    getUserAccessByNameMock.mockResolvedValue({ token: "user-pat" });
-    pinMock.mockResolvedValue({
+describe("Test /api/wakatime backend routing", () => {
+  it("happy path should pass query params, respond with wakatime content and persist request", async () => {
+    wakatimeMock.mockResolvedValue({
       status: "success",
-      content: "mock-pin-svg",
+      content: "mock-wakatime-svg",
     });
 
     const res = await supertest(app)
-      .get("/api/pin?username=anuraghazra&repo=convoychat&theme=dark")
+      .get("/api/wakatime?username=anuraghazra&theme=dark&layout=compact")
       .expect("Cache-Control", defaultCacheHeader)
       .expect("Content-Type", "image/svg+xml")
       .expect(200);
 
-    expect(getUserAccessByNameMock).toHaveBeenCalledWith("anuraghazra");
-    expect(pinMock).toHaveBeenCalledWith(
-      {
-        username: "anuraghazra",
-        repo: "convoychat",
-        theme: "dark",
-      },
-      "user-pat",
-    );
-    expect(res.body.toString()).toBe("mock-pin-svg");
+    expect(wakatimeMock).toHaveBeenCalledWith({
+      username: "anuraghazra",
+      theme: "dark",
+      layout: "compact",
+    });
+    expect(getUserAccessByNameMock).not.toHaveBeenCalled();
+    expect(res.body).toStrictEqual(Buffer.from("mock-wakatime-svg"));
     expect(storeRequestMock).toHaveBeenCalledOnce();
   });
 });

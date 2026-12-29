@@ -24,6 +24,7 @@ export { default as topLangs } from "./api/top-langs.js";
 export { default as wakatime } from "./api/wakatime.js";
 
 export { getConfig, loadConfigFromEnv } from "./common/config.js";
+export type { Config } from "./common/config.js";
 
 export { themes } from "./themes/index.js";
 export type { ThemeName } from "./themes/index.js";

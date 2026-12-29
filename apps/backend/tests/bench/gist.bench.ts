@@ -1,8 +1,13 @@
 import { beforeAll, test, vi } from "vitest";
 
-import { createRequestResponse, data_user, mockGraphQL } from "../utils.js";
+import type Router from "../../router.ts";
+import {
+  createRequestResponse,
+  happy_path_gist_data,
+  mockGraphQL,
+} from "../utils.ts";
 
-let router;
+let router: typeof Router;
 
 beforeAll(async () => {
   vi.stubEnv("CACHE_SECONDS", "");
@@ -12,14 +17,12 @@ beforeAll(async () => {
 
   ({ default: router } = await import("../../router.ts"));
 
-  mockGraphQL(data_user);
+  mockGraphQL(happy_path_gist_data);
 });
 
-test("bench /api/pin", async ({ bench }) => {
+test("bench /api/gist", async ({ bench }) => {
   await bench("base", async () => {
-    const { req, res } = createRequestResponse(
-      "/api/pin?username=anuraghazra&repo=convoychat",
-    );
+    const { req, res } = createRequestResponse("/api/gist?id=happy-gist-id");
     await router(req, res);
   }).run({ warmupIterations: 50 });
 });

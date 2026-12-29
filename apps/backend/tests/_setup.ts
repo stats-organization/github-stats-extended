@@ -7,8 +7,8 @@ import { afterEach } from "vitest";
 //https://stackoverflow.com/a/68468204/1643179
 Object.assign(global, { TextDecoder, TextEncoder });
 
-process.env.PAT_1 = "dummyPAT1";
-process.env.PAT_2 = "dummyPAT2";
+process.env["PAT_1"] = "dummyPAT1";
+process.env["PAT_2"] = "dummyPAT2";
 
 // jsdom provides XMLHttpRequest, so axios would pick its XHR adapter, which nock cannot intercept.
 axios.defaults.adapter = "http";

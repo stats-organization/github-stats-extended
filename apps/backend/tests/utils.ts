@@ -1,20 +1,24 @@
-// @ts-check
-
+import type * as CoreModule from "@stats-organization/github-readme-stats-core";
+import type { Config } from "@stats-organization/github-readme-stats-core";
 import nock from "nock";
+import type { Mock } from "vitest";
 import { vi } from "vitest";
+
+import type { Request, Response } from "../src/common/http.ts";
 
 /**
  * Intercepts all GitHub GraphQL requests with a fixed response.
  *
- * @param {nock.ReplyBody} data Response body.
- * @returns {Array<string>} Raw bodies of the intercepted requests, filled as they arrive.
+ * @param data Response body.
+ * @returns Raw bodies of the intercepted requests, filled as they arrive.
  */
-export function mockGraphQL(data) {
-  /** @type {Array<string>} */
-  const requests = [];
+export function mockGraphQL(data: nock.ReplyBody): Array<string> {
+  const requests: Array<string> = [];
   nock("https://api.github.com")
     .persist()
-    .on("request", (_req, _interceptor, body) => requests.push(body))
+    .on("request", (_req: unknown, _interceptor: unknown, body: string) =>
+      requests.push(body),
+    )
     .post("/graphql")
     .reply(200, data);
   return requests;
@@ -278,29 +282,80 @@ export const wakaTimeData = {
   },
 };
 
-export const createRequestResponse = (url) => ({
+/** Fake response whose methods are mocks. */
+export interface FakeResponse extends Response {
+  setHeader: Mock<(name: string, value: string) => unknown>;
+  send: Mock<(body?: unknown) => unknown>;
+  end: Mock<(body?: string) => unknown>;
+}
+
+/**
+ * Creates a fake response.
+ *
+ * @returns Fake response whose methods are mocks.
+ */
+export const createFakeResponse = (): FakeResponse => ({
+  statusCode: 200,
+  setHeader: vi.fn(),
+  send: vi.fn(),
+  end: vi.fn(),
+});
+
+/**
+ * Creates a fake GET request for the given URL and a fake response.
+ *
+ * @param url Request URL.
+ * @returns Fake request and response.
+ */
+export const createRequestResponse = (
+  url: string,
+): { req: Request; res: FakeResponse } => ({
   req: {
-    headers: {},
+    method: "GET",
     url,
     query: Object.fromEntries(new URL(url, "http://localhost").searchParams),
   },
-  res: {
-    end: vi.fn(),
-    setHeader: vi.fn(),
-  },
+  res: createFakeResponse(),
 });
 
-/** @typedef {import('@stats-organization/github-readme-stats-core')} CoreModule */
+/**
+ * Reads the body passed to the first `res.end` call.
+ *
+ * @param res The fake response.
+ * @returns The body.
+ */
+export function getBody(res: FakeResponse): string {
+  const body = res.end.mock.calls[0]?.[0];
+  if (body === undefined) {
+    throw new Error("res.end was not called with a body");
+  }
+  return body;
+}
+
+/**
+ * Creates a core config with the given overrides.
+ *
+ * @param overrides Config values to set.
+ * @returns Config without whitelists, excluded repositories or PATs.
+ */
+export function mockConfig(overrides: Partial<Config> = {}): Config {
+  return {
+    whitelist: undefined,
+    gistWhitelist: undefined,
+    excludeRepositories: [],
+    fetchMultiPageStars: 1,
+    pats: [],
+    ...overrides,
+  };
+}
 
 /**
  * Creates a mock module for @stats-organization/github-readme-stats-core.
- * @returns {CoreModule} Mocked core module.
+ *
+ * @returns Mocked core module.
  */
-export function mockCore() {
+export function mockCore(): Partial<typeof CoreModule> {
   return {
-    // @ts-expect-error no need to mock themes at the moment
-    themes: {},
-    request: vi.fn(),
     fetchWakatimeStats: vi.fn(),
     retryer: vi.fn(),
     dateDiff: vi.fn(),
@@ -309,9 +364,10 @@ export function mockCore() {
     pin: vi.fn(),
     topLangs: vi.fn(),
     wakatime: vi.fn(),
-    getConfig: vi.fn().mockReturnValue({}),
+    getConfig: vi.fn().mockReturnValue(mockConfig()),
     renderError: ({ message }) => `render-error:${message}`,
-    clampValue: (value, min, max) => Math.min(Math.max(value, min), max),
+    clampValue: (value, min, max) =>
+      Math.min(Math.max(Number(value), min), max),
     logger: {
       log: vi.fn(),
       error: vi.fn(),
@@ -321,10 +377,11 @@ export function mockCore() {
 
 /**
  * Normalizes SVG code for stable test comparisons.
- * @param {string} svg SVG code to normalize.
- * @returns {string} Normalized SVG code.
+ *
+ * @param svg SVG code to normalize.
+ * @returns Normalized SVG code.
  */
-export function normalizeSvg(svg) {
+export function normalizeSvg(svg: string): string {
   const document = new DOMParser().parseFromString(svg, "image/svg+xml");
   return new XMLSerializer().serializeToString(document);
 }

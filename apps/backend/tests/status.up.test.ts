@@ -8,22 +8,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import up, { RATE_LIMIT_SECONDS } from "../api/status/up.ts";
 
+import { createRequestResponse } from "./utils.ts";
+
 const successData = {
   rateLimit: {
     remaining: 4986,
   },
-};
-
-const faker = (query) => {
-  const req = {
-    query: { ...query },
-  };
-  const res = {
-    setHeader: vi.fn(),
-    send: vi.fn(),
-  };
-
-  return { req, res };
 };
 
 const rate_limit_error = {
@@ -60,25 +50,25 @@ const realSetImmediate = setImmediate;
  * nock answers on real macrotasks, so a single `vi.runAllTimersAsync()` can return
  * before the retryer has scheduled its next delay.
  *
- * @param {Promise<unknown>} promise Promise to settle.
- * @returns {Promise<unknown>} The given promise.
+ * @param promise Promise to settle.
+ * @returns The given promise.
  */
-const runTimersUntilSettled = async (promise) => {
-  let settled = false;
+const runTimersUntilSettled = async <T>(promise: Promise<T>): Promise<T> => {
+  let settled = false as boolean;
   promise.then(
     () => (settled = true),
     () => (settled = true),
   );
   while (!settled) {
     await vi.runAllTimersAsync();
-    await new Promise((resolve) => realSetImmediate(resolve));
+    await new Promise<void>((resolve) => realSetImmediate(resolve));
   }
   return promise;
 };
 
 beforeAll(() => {
-  vi.spyOn(logger, "log").mockImplementation(() => {});
-  vi.spyOn(logger, "error").mockImplementation(() => {});
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  vi.spyOn(logger, "error").mockImplementation(() => undefined);
 });
 
 afterAll(() => {
@@ -89,7 +79,7 @@ describe("Test /api/status/up", () => {
   it("should return `true` if request was successful", async () => {
     nock("https://api.github.com").post("/graphql").reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -105,7 +95,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(200, rate_limit_error);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -118,7 +108,7 @@ describe("Test /api/status/up", () => {
   it("should return JSON `true` if request was successful and type='json'", async () => {
     nock("https://api.github.com").post("/graphql").reply(200, successData);
 
-    const { req, res } = faker({ type: "json" }, {});
+    const { req, res } = createRequestResponse("/?type=json");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -134,7 +124,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(200, rate_limit_error);
 
-    const { req, res } = faker({ type: "json" }, {});
+    const { req, res } = createRequestResponse("/?type=json");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -147,7 +137,7 @@ describe("Test /api/status/up", () => {
   it("should return UP shields.io config if request was successful and type='shields'", async () => {
     nock("https://api.github.com").post("/graphql").reply(200, successData);
 
-    const { req, res } = faker({ type: "shields" }, {});
+    const { req, res } = createRequestResponse("/?type=shields");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -163,7 +153,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(200, rate_limit_error);
 
-    const { req, res } = faker({ type: "shields" }, {});
+    const { req, res } = createRequestResponse("/?type=shields");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -180,7 +170,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -197,7 +187,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -213,7 +203,7 @@ describe("Test /api/status/up", () => {
       .post("/graphql")
       .reply(404, bad_credentials_error);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -231,7 +221,7 @@ describe("Test /api/status/up", () => {
         .post("/graphql")
         .replyWithError("Network Error");
 
-      const { req, res } = faker({}, {});
+      const { req, res } = createRequestResponse("/");
       await runTimersUntilSettled(up(req, res));
 
       expect(res.setHeader).toHaveBeenCalledWith(
@@ -247,7 +237,7 @@ describe("Test /api/status/up", () => {
   it("should have proper cache when no error is thrown", async () => {
     nock("https://api.github.com").post("/graphql").reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await up(req, res);
 
     expect(res.setHeader.mock.calls).toEqual([
@@ -264,7 +254,7 @@ describe("Test /api/status/up", () => {
         .post("/graphql")
         .replyWithError("Network Error");
 
-      const { req, res } = faker({}, {});
+      const { req, res } = createRequestResponse("/");
       await runTimersUntilSettled(up(req, res));
 
       expect(res.setHeader.mock.calls).toEqual([

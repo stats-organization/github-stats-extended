@@ -16,6 +16,28 @@ const OTHER_KEY = randomBytes(32);
 const cipher = new AccessTokenCipher([KEY]);
 const USER = "anuraghazra";
 
+/**
+ * Encrypts a token and splits it into its dot-separated parts. Ensures that the format is as expected and throws if not.
+ *
+ * @returns Prefix, version, IV, auth tag and ciphertext.
+ */
+const encryptToParts = (): [string, string, string, string, string] => {
+  const [prefix, version, iv, tag, ciphertext, ...rest] = cipher
+    .encrypt("gho_secret", USER)
+    .split(".");
+  if (
+    prefix === undefined ||
+    version === undefined ||
+    iv === undefined ||
+    tag === undefined ||
+    ciphertext === undefined ||
+    rest.length > 0
+  ) {
+    throw new Error("Unexpected format of encrypted access token");
+  }
+  return [prefix, version, iv, tag, ciphertext];
+};
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -70,15 +92,11 @@ describe("Test AccessTokenCipher", () => {
 
   it("should throw when the key is missing for an encrypted token", () => {
     const encrypted = cipher.encrypt("gho_secret", USER);
-    let error;
-    try {
+    const decryptWithoutKey = () =>
       new AccessTokenCipher([]).decrypt(encrypted, USER);
-    } catch (err) {
-      error = err;
-    }
 
-    expect(error).not.toBeInstanceOf(TokenDecryptionError);
-    expect(error.message).toMatch(/TOKEN_ENCRYPTION_KEY is not set/);
+    expect(decryptWithoutKey).toThrow(/TOKEN_ENCRYPTION_KEY is not set/);
+    expect(decryptWithoutKey).not.toThrow(TokenDecryptionError);
   });
 
   it("should reject a ciphertext moved to another user", () => {
@@ -90,9 +108,9 @@ describe("Test AccessTokenCipher", () => {
   });
 
   it("should throw when the ciphertext was tampered with", () => {
-    const parts = cipher.encrypt("gho_secret", USER).split(".");
+    const parts = encryptToParts();
     const tampered = Buffer.from(parts[4], "base64");
-    tampered[0] ^= 0xff;
+    tampered.writeUInt8(tampered.readUInt8(0) ^ 0xff, 0);
     parts[4] = tampered.toString("base64");
 
     expect(() => cipher.decrypt(parts.join("."), USER)).toThrow(
@@ -101,7 +119,7 @@ describe("Test AccessTokenCipher", () => {
   });
 
   it("should reject a truncated auth tag", () => {
-    const parts = cipher.encrypt("gho_secret", USER).split(".");
+    const parts = encryptToParts();
     parts[3] = Buffer.from(parts[3], "base64")
       .subarray(0, 4)
       .toString("base64");

@@ -1,5 +1,3 @@
-// @ts-check
-
 import { api, getConfig } from "@stats-organization/github-readme-stats-core";
 import { Pool } from "pg";
 import supertest from "supertest";
@@ -13,8 +11,10 @@ import {
   storeRequest,
 } from "../src/common/database.ts";
 
+import { mockConfig } from "./utils.ts";
+
 vi.mock(import("@stats-organization/github-readme-stats-core"), async () => {
-  const { mockCore } = await import("./utils.js");
+  const { mockCore } = await import("./utils.ts");
   return mockCore();
 });
 
@@ -44,16 +44,19 @@ const errorCacheHeader =
 
 beforeEach(() => {
   apiMock.mockReset();
-  getConfigMock.mockReset().mockReturnValue({});
+  getConfigMock.mockReset().mockReturnValue(mockConfig());
   storeRequestMock.mockReset().mockResolvedValue(undefined);
   getUserAccessByNameMock.mockReset().mockResolvedValue(null);
   // CACHE_SECONDS is not set here, this is just to safeguard against CACHE_SECONDS being set externally
-  delete process.env.CACHE_SECONDS;
+  delete process.env["CACHE_SECONDS"];
 });
 
 describe("Test /api backend routing", () => {
   it("happy path should pass query params and user PAT, respond with stats content and persist request", async () => {
-    getUserAccessByNameMock.mockResolvedValue({ token: "user-pat" });
+    getUserAccessByNameMock.mockResolvedValue({
+      token: "user-pat",
+      privateAccess: false,
+    });
     apiMock.mockResolvedValue({
       status: "success",
       content: "mock-stats-svg",
@@ -74,7 +77,7 @@ describe("Test /api backend routing", () => {
       },
       "user-pat",
     );
-    expect(res.body.toString()).toBe("mock-stats-svg");
+    expect(res.body).toStrictEqual(Buffer.from("mock-stats-svg"));
     expect(storeRequestMock).toHaveBeenCalledOnce();
   });
 
@@ -97,7 +100,7 @@ describe("Test /api backend routing", () => {
       },
       null,
     );
-    expect(res.body.toString()).toBe("temporary-error-svg");
+    expect(res.body).toStrictEqual(Buffer.from("temporary-error-svg"));
     expect(storeRequestMock).toHaveBeenCalledOnce();
   });
 
@@ -120,7 +123,7 @@ describe("Test /api backend routing", () => {
       },
       null,
     );
-    expect(res.body.toString()).toBe("permanent-error-svg");
+    expect(res.body).toStrictEqual(Buffer.from("permanent-error-svg"));
     expect(storeRequestMock).not.toHaveBeenCalled();
   });
 
@@ -133,14 +136,14 @@ describe("Test /api backend routing", () => {
 
     expect(apiMock).not.toHaveBeenCalled();
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe(
-      "render-error:This username is blacklisted",
+    expect(res.body).toStrictEqual(
+      Buffer.from("render-error:This username is blacklisted"),
     );
     expect(storeRequestMock).not.toHaveBeenCalled();
   });
 
   it("should reject non-whitelisted usernames before calling core logic", async () => {
-    getConfigMock.mockReturnValue({ whitelist: ["allowed-user"] });
+    getConfigMock.mockReturnValue(mockConfig({ whitelist: ["allowed-user"] }));
 
     const res = await supertest(app)
       .get("/api?username=blocked-user")
@@ -150,8 +153,8 @@ describe("Test /api backend routing", () => {
 
     expect(apiMock).not.toHaveBeenCalled();
     expect(getUserAccessByNameMock).not.toHaveBeenCalled();
-    expect(res.body.toString()).toBe(
-      "render-error:This username is not whitelisted",
+    expect(res.body).toStrictEqual(
+      Buffer.from("render-error:This username is not whitelisted"),
     );
     expect(storeRequestMock).not.toHaveBeenCalled();
   });
@@ -176,7 +179,7 @@ describe("Account and replay endpoints", () => {
   }) => {
     const consoleError = vi
       .spyOn(console, "error")
-      .mockImplementation(() => {});
+      .mockImplementation(() => undefined);
     onTestFinished(() => {
       consoleError.mockRestore();
       vi.unstubAllEnvs();

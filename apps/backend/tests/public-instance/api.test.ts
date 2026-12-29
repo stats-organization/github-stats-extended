@@ -1,5 +1,3 @@
-// @ts-check
-
 import { logger } from "@stats-organization/github-readme-stats-core";
 import {
   afterAll,
@@ -15,12 +13,12 @@ import {
 import {
   createRequestResponse,
   data_stats,
+  getBody,
   mockGraphQL,
   normalizeSvg,
-} from "../utils.js";
+} from "../utils.ts";
 
-/** @type {Array<string>} */
-let graphqlRequests;
+let graphqlRequests: Array<string>;
 
 beforeEach(() => {
   vi.stubEnv("CACHE_SECONDS", "");
@@ -32,8 +30,8 @@ beforeEach(() => {
 });
 
 beforeAll(() => {
-  vi.spyOn(logger, "log").mockImplementation(() => {});
-  vi.spyOn(logger, "error").mockImplementation(() => {});
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  vi.spyOn(logger, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -58,7 +56,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -100,7 +98,7 @@ describe("Test /api contract", () => {
     expect({
       graphqlRequest: graphqlRequests[0],
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -121,7 +119,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -136,7 +134,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -151,7 +149,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -166,7 +164,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 
@@ -183,7 +181,7 @@ describe("Test /api contract", () => {
 
     expect({
       headers: res.setHeader.mock.calls,
-      content: normalizeSvg(res.end.mock.calls[0][0]),
+      content: normalizeSvg(getBody(res)),
     }).toMatchSnapshot();
   });
 });

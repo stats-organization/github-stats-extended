@@ -6,7 +6,8 @@ import axios from "axios";
 import nock from "nock";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { createRequestResponse } from "../utils.js";
+import type Router from "../../router.ts";
+import { createRequestResponse, getBody } from "../utils.ts";
 
 const REPO = "curly-fiesta";
 const USER = "catelinemnemosyne";
@@ -155,20 +156,27 @@ const GIST_MOCK_RESPONSE = {
 
 const CACHE_BURST_STRING = `v=${new Date().getTime()}`;
 
-let router;
+let router: typeof Router;
 
 /**
  * Renders a card locally through the backend router.
- * @param {string} url Card URL to render through the router.
- * @returns {Promise<string>} Rendered SVG markup.
+ *
+ * @param url Card URL to render through the router.
+ * @returns Rendered SVG markup.
  */
-async function getLocalSvg(url) {
+async function getLocalSvg(url: string): Promise<string> {
   const { req, res } = createRequestResponse(url);
 
   await router(req, res);
 
   expect(res.end).toHaveBeenCalledOnce();
-  return res.end.mock.calls[0][0];
+  return getBody(res);
+}
+
+/** Body of a GitHub GraphQL request. */
+interface GraphQLRequestBody {
+  query: string;
+  variables?: { login?: string };
 }
 
 beforeAll(async () => {
@@ -185,8 +193,8 @@ beforeAll(async () => {
   nock("https://api.github.com", { allowUnmocked: true })
     .persist()
     .post("/graphql")
-    .reply(async (request) => {
-      const { query, variables } = await request.json();
+    .reply(async (request: Request) => {
+      const { query, variables } = (await request.json()) as GraphQLRequestBody;
 
       if (
         query.includes("query userInfo") &&

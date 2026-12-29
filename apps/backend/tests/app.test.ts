@@ -1,18 +1,32 @@
-// @ts-check
-
 import supertest from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../app.ts";
 import router from "../router.ts";
+import type { Request, Response } from "../src/common/http.ts";
 
 vi.mock(import("../router.ts"), () => ({
-  default: vi.fn(async (_req, res) => {
-    res.status(200).send("ok");
+  default: vi.fn((_req: Request, res: Response) => {
+    res.statusCode = 200;
+    res.send("ok");
+    return Promise.resolve();
   }),
 }));
 
 const routerMock = vi.mocked(router);
+
+/**
+ * Reads the request passed to the first router call.
+ *
+ * @returns The request.
+ */
+const getRouterRequest = (): Request => {
+  const call = routerMock.mock.calls[0];
+  if (!call) {
+    throw new Error("router was not called");
+  }
+  return call[0];
+};
 
 beforeEach(() => {
   routerMock.mockClear();
@@ -25,20 +39,20 @@ describe("Test Express app query parser", () => {
       .expect(200);
 
     expect(routerMock).toHaveBeenCalledOnce();
-    const [req] = routerMock.mock.calls[0];
+    const req = getRouterRequest();
     expect(req.query).toEqual({
       username: "alan",
       title_color: "222222",
     });
     // should use a null-prototype query object without inherited Object.prototype keys
-    expect(req.query.toString).toBeUndefined();
+    expect<unknown>(Reflect.get(req.query, "toString")).toBeUndefined();
   });
 
   it("should pass an empty query object when no query string is provided", async () => {
     await supertest(app).get("/api/wakatime").expect(200);
 
     expect(routerMock).toHaveBeenCalledOnce();
-    const [req] = routerMock.mock.calls[0];
+    const req = getRouterRequest();
     expect(req.query).toEqual({});
   });
 });
@@ -59,7 +73,7 @@ describe("Test Express app trailing-slash stripping", () => {
     await supertest(app).get("/api/wakatime/").expect(200);
 
     expect(routerMock).toHaveBeenCalledOnce();
-    const [req] = routerMock.mock.calls[0];
+    const req = getRouterRequest();
     expect(req.url).toBe("/api/wakatime");
   });
 
@@ -69,7 +83,7 @@ describe("Test Express app trailing-slash stripping", () => {
       .expect(200);
 
     expect(routerMock).toHaveBeenCalledOnce();
-    const [req] = routerMock.mock.calls[0];
+    const req = getRouterRequest();
     expect(req.url).toBe("/api/wakatime?username=alan&theme=dark");
     expect(req.query).toEqual({
       username: "alan",
@@ -81,7 +95,7 @@ describe("Test Express app trailing-slash stripping", () => {
     await supertest(app).get("/api/wakatime?username=alan").expect(200);
 
     expect(routerMock).toHaveBeenCalledOnce();
-    const [req] = routerMock.mock.calls[0];
+    const req = getRouterRequest();
     expect(req.url).toBe("/api/wakatime?username=alan");
   });
 });

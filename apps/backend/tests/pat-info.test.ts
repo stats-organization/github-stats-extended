@@ -13,24 +13,16 @@ import {
   vi,
 } from "vitest";
 
+import type * as PatInfoModule from "../api/status/pat-info.ts";
+
+import { createRequestResponse } from "./utils.ts";
+
 const successData = {
   data: {
     rateLimit: {
       remaining: 4986,
     },
   },
-};
-
-const faker = (query) => {
-  const req = {
-    query: { ...query },
-  };
-  const res = {
-    setHeader: vi.fn(),
-    send: vi.fn(),
-  };
-
-  return { req, res };
 };
 
 const rate_limit_error = {
@@ -60,7 +52,7 @@ const bad_credentials_error = {
   message: "Bad credentials",
 };
 
-let RATE_LIMIT_SECONDS, patInfo;
+let RATE_LIMIT_SECONDS: number, patInfo: typeof PatInfoModule.default;
 
 beforeAll(async () => {
   vi.stubEnv("PAT_1", "testPAT1");
@@ -70,8 +62,8 @@ beforeAll(async () => {
 
   const { logger } =
     await import("@stats-organization/github-readme-stats-core");
-  vi.spyOn(logger, "log").mockImplementation(() => {});
-  vi.spyOn(logger, "error").mockImplementation(() => {});
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
   ({ RATE_LIMIT_SECONDS, default: patInfo } =
     await import("../api/status/pat-info.ts"));
@@ -97,7 +89,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -145,7 +137,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -197,7 +189,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -242,7 +234,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .replyWithError("Network Error");
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
@@ -260,7 +252,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .reply(200, successData);
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader.mock.calls).toEqual([
@@ -275,7 +267,7 @@ describe("Test /api/status/pat-info", () => {
       .post("/graphql")
       .replyWithError("Network Error");
 
-    const { req, res } = faker({}, {});
+    const { req, res } = createRequestResponse("/");
     await patInfo(req, res);
 
     expect(res.setHeader.mock.calls).toEqual([
