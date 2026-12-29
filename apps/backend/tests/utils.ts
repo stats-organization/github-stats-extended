@@ -294,7 +294,7 @@ export interface FakeResponse extends Response {
  *
  * @returns Fake response whose methods are mocks.
  */
-export const createFakeResponse = (): FakeResponse => ({
+const createFakeResponse = (): FakeResponse => ({
   statusCode: 200,
   setHeader: vi.fn(),
   send: vi.fn(),
