@@ -18,7 +18,7 @@
     "husky": "9.1.7",
     "knip": "6.56.2",
     "lint-staged": "17.7.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.3",
     "turbo": "2.11.17",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
