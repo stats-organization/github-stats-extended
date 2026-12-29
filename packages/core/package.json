@@ -94,6 +94,6 @@
   },
   "dependencies": {
     "axios": "catalog:default",
-    "emoji-name-map": "^2.0.3"
+    "emoji-name-map": "^2.0.5"
   }
 }
