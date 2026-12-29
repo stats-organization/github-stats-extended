@@ -4,7 +4,6 @@ import fs from "fs";
 // Keep in sync with that block:
 // fails if a duplicate returns, or if the package is gone and the entry is stale.
 const SINGLE_VERSION: Array<string> = [
-  "lightningcss",
   "jsdoc-type-pratt-parser",
 ];
 
