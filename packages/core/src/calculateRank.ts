@@ -28,7 +28,6 @@ function log_normal_cdf(x: number): number {
  * @param params.prs The number of pull requests.
  * @param params.issues The number of issues.
  * @param params.reviews The number of reviews.
- * @param params.repos Total number of repos (accepted for compatibility, unused in the calculation).
  * @param params.stars The number of stars.
  * @param params.followers The number of followers.
  * @returns The users rank.
@@ -47,7 +46,6 @@ function calculateRank({
   prs: number;
   issues: number;
   reviews: number;
-  repos: number;
   stars: number;
   followers: number;
 }): { level: string; percentile: number } {

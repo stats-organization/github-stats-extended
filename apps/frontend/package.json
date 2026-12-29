@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "7.4.0",
-    "@astrojs/react": "^7.0.0",
+    "@astrojs/react": "^7.1.11",
     "@astrojs/starlight": "^0.43.4",
     "@reduxjs/toolkit": "^2.16.0",
     "@stats-organization/github-readme-stats-core": "workspace:^",
@@ -23,7 +23,7 @@
     "@types/react-dom": "19.3.0",
     "astro": "^7.5.3",
     "axios": "catalog:default",
-    "axios-cache-interceptor": "^1.13.3",
+    "axios-cache-interceptor": "^1.13.4",
     "clsx": "2.1.1",
     "daisyui": "^5.8.3",
     "jsdom": "catalog:default",

@@ -756,7 +756,6 @@ const fetchStats = async (
     prs: stats.totalPRs,
     reviews: stats.totalReviews,
     issues: stats.totalIssues,
-    repos: user.repositories.totalCount,
     stars: stats.totalStars,
     followers: user.followers.totalCount,
   });

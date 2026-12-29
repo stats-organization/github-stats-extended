@@ -1,15 +1,14 @@
 // Generated file — see .github/CONTRIBUTING.md
 
-/** Internal type. DO NOT USE DIRECTLY. */
-type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 import type * as Types from "./common.js";
 
 import { graphqlDocument } from "../graphqlDocument.js";
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type RepoNodeFragment = { name: string; stargazerCount: number };
 
 export type RepoStarsFragment = {
   repositories: {
-    totalCount: number;
     nodes: Array<{ name: string; stargazerCount: number } | null> | null;
     pageInfo: { hasNextPage: boolean; endCursor: string | null };
   };
@@ -28,7 +27,6 @@ export type UserReposQueryVariables = Exact<{
 export type UserReposQuery = {
   user: {
     repositories: {
-      totalCount: number;
       nodes: Array<{ name: string; stargazerCount: number } | null> | null;
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
     };
@@ -66,7 +64,6 @@ export type UserInfoQuery = {
     repositoryDiscussionComments?: { totalCount: number };
     contributionsCollection: { contributionYears: Array<number> };
     repositories: {
-      totalCount: number;
       nodes: Array<{ name: string; stargazerCount: number } | null> | null;
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
     };
@@ -108,7 +105,6 @@ fragment RepoStars on User {
     ownerAffiliations: $ownerAffiliations
     orderBy: {direction: DESC, field: STARGAZERS}
   ) {
-    totalCount
     nodes {
       ...RepoNode
     }
@@ -178,7 +174,6 @@ fragment RepoStars on User {
     ownerAffiliations: $ownerAffiliations
     orderBy: {direction: DESC, field: STARGAZERS}
   ) {
-    totalCount
     nodes {
       ...RepoNode
     }

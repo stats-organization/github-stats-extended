@@ -1,8 +1,8 @@
 // Generated file — see .github/CONTRIBUTING.md
 
+import { graphqlDocument } from "../graphqlDocument.js";
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-import { graphqlDocument } from "../graphqlDocument.js";
 export type GistFileInfoFragment = {
   name: string | null;
   size: number | null;
@@ -18,7 +18,7 @@ export type GistInfoQuery = {
     gist: {
       description: string | null;
       stargazerCount: number;
-      owner: { login: string } | { login: string } | null;
+      owner: { login: string } | null;
       forks: { totalCount: number };
       files: Array<{
         name: string | null;
