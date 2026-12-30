@@ -19,6 +19,11 @@ overrides:
   "@astrojs/mdx": 8.1.6
   # https://github.com/stats-organization/github-stats-extended/pull/555 explains why we didn't upgrade to graphql 17 yet.
 
+# node-domexception is deprecated in favour of the native DOMException, which it already uses when
+# available. Silence the warning for this exact version only.
+allowedDeprecatedVersions:
+  node-domexception: 1.0.0
+
 # Deliberately stricter than pnpm's 1440 default (7 days vs 1)
 minimumReleaseAge: 10080
 
