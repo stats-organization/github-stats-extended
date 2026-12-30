@@ -13,6 +13,10 @@ overrides:
   # jsdoc-type-pratt-parser 9.2.1+ adds a hard dependency on @types/node@^26, which
   # pulls a second @types/node into the tree and breaks vitest (duplicate instances).
   "jsdoc-type-pratt-parser": 9.2.0
+  # @astrojs/mdx 8.2+ requires the peer @astrojs/markdown-satteri@^0.5, but @astrojs/starlight
+  # (0.43.4) and starlight-links-validator (0.27.2) still depend on ^0.4. 8.1.6 is the last
+  # mdx release with a ^0.4 peer. Drop this once Starlight moves to markdown-satteri 0.5.
+  "@astrojs/mdx": 8.1.6
   # https://github.com/stats-organization/github-stats-extended/pull/555 explains why we didn't upgrade to graphql 17 yet.
 
 # Deliberately stricter than pnpm's 1440 default (7 days vs 1)

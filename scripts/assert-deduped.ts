@@ -5,6 +5,7 @@ import fs from "fs";
 // fails if a duplicate returns, or if the package is gone and the entry is stale.
 const SINGLE_VERSION: Array<string> = [
   "jsdoc-type-pratt-parser",
+  "@astrojs/mdx",
 ];
 
 const lockfile = fs.readFileSync("pnpm-lock.yaml", "utf8").split("\n");
