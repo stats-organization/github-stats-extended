@@ -34,7 +34,13 @@ export function Select({
       className={clsx("text-base select select-sm w-40 mt-4", className)}
       value={selectedOption.value}
       onChange={(e) => {
-        onOptionChange(options[e.target.selectedIndex] as SelectOption);
+        const option = options[e.target.selectedIndex];
+        if (!option) {
+          throw new Error(
+            `Selected option ${e.target.selectedIndex} not found`,
+          );
+        }
+        onOptionChange(option);
       }}
       disabled={disabled}
     >

@@ -350,7 +350,7 @@ export function mockConfig(overrides: Partial<Config> = {}): Config {
 }
 
 /**
- * Creates a mock module for @stats-organization/github-readme-stats-core.
+ * Creates a mock module for `@stats-organization/github-readme-stats-core`.
  *
  * @returns Mocked core module.
  */

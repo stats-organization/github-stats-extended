@@ -159,6 +159,7 @@ axios.defaults.adapter = async (config) => {
       return createMockResponse(commentedIssues, config);
     case `https://${HOST}/api/wakatime-proxy?username=${DEMO_WAKATIME_USER}`:
       return createMockResponse(wakatimeProxy, config);
+    case undefined:
     default:
       return defaultAdapter(config);
   }

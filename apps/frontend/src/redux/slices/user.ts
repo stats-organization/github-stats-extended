@@ -1,13 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-/**
- * @public
- * Used to snooze knip report.
- * This export is unused but is required to properly perform infer types on the store:
- * error TS4023: Exported variable 'store' has or is using name 'UserState' from external module "src/redux/slices/user" but cannot be named.
- */
-export interface UserState {
+interface UserState {
   userId: string | null;
   userKey: string | null;
   token: string | null;
@@ -47,7 +41,7 @@ const userSlice = createSlice({
       const { userKey } = action.payload;
       if (
         userKey !== null &&
-        userKey !== JSON.parse(localStorage.getItem("userKey") as string)
+        userKey !== JSON.parse(localStorage.getItem("userKey") ?? "")
       ) {
         return;
       }

@@ -10,7 +10,6 @@ import {
 } from "../../../../constants";
 import {
   usePrivateAccess,
-  useUserId,
   useUserKey,
 } from "../../../../redux/selectors/userSelectors";
 import { logout } from "../../../../redux/slices/user";
@@ -21,7 +20,6 @@ import { LoginAccountDeleteModal } from "./LoginAccountDeleteModal";
 import { LoginBox } from "./LoginBox";
 
 export function LoginAccountManagement(): JSX.Element {
-  const userId = useUserId();
   const userKey = useUserKey();
   const privateAccess = usePrivateAccess();
 
@@ -41,7 +39,10 @@ export function LoginAccountManagement(): JSX.Element {
   }, [dispatch]);
 
   const handleAccountDelete = async () => {
-    const success = await deleteAccount(userId as string, userKey as string);
+    if (userKey === null) {
+      return;
+    }
+    const success = await deleteAccount(userKey);
     if (success) {
       handleLogout();
       window.location.href = `https://github.com/settings/connections/applications/${CLIENT_ID}`;
@@ -53,9 +54,7 @@ export function LoginAccountManagement(): JSX.Element {
       <div className="mb-4">
         {privateAccess ? (
           <div className="flex items-center gap-4">
-            <a
-              href={`https://${HOST}/api/downgrade?user_key=${userKey as string}`}
-            >
+            <a href={`https://${HOST}/api/downgrade?user_key=${userKey ?? ""}`}>
               <Button
                 variant="soft"
                 className="h-12 flex justify-center items-center w-[320px]"

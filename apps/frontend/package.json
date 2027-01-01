@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "lint": "astro sync && eslint",
     "typecheck": "astro sync && tsc -p tsconfig.typecheck.json"
   },
   "devDependencies": {

@@ -89,7 +89,7 @@ export function ThemeStage({
                 backgroundColor={getCardThemeBackdrop(myTheme, isDark)}
                 titleColor={`#${
                   myTheme === "ambient_gradient" && !isDark
-                    ? (themes["ambient_gradient"].bg_color.split(",")[1] ?? "")
+                    ? (themes.ambient_gradient.bg_color.split(",")[1] ?? "")
                     : themeColors.title_color
                 }`}
               />

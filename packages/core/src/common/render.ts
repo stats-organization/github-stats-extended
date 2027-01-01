@@ -35,7 +35,7 @@ const flexLayout = ({
   let lastSize = 0;
   // filter() for filtering out empty strings
   return items.filter(Boolean).map((item, i) => {
-    const size = sizes[i] || 0;
+    const size = sizes[i] ?? 0;
     let transform = `translate(${lastSize}, 0)`;
     if (direction === "column") {
       transform = `translate(0, ${lastSize})`;

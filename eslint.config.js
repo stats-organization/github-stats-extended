@@ -65,18 +65,12 @@ export default defineConfig(
   {
     linterOptions: {
       reportUnusedDisableDirectives: "error",
+      reportUnusedInlineConfigs: "error",
     },
     languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.browser,
-      },
-    },
-    plugins: {
-      jsdoc,
+      globals: globals.node,
     },
     rules: {
-      "no-unexpected-multiline": "error",
       "accessor-pairs": [
         "error",
         {
@@ -84,51 +78,40 @@ export default defineConfig(
           setWithoutGet: true,
         },
       ],
-      "block-scoped-var": "warn",
+      "block-scoped-var": "error",
       "consistent-return": "error",
       curly: "error",
+      eqeqeq: ["error", "smart"],
       "no-alert": "error",
       "no-caller": "error",
       "no-warning-comments": [
-        "warn",
+        "error",
         {
           terms: ["TODO", "FIXME"],
           location: "start",
         },
       ],
-      "no-with": "warn",
-      radix: "warn",
-      "no-delete-var": "error",
-      "no-undef-init": "off",
-      "no-undef": "error",
-      "no-undefined": "off",
-      "no-unused-vars": "warn",
+      "no-unused-vars": "error",
       "no-use-before-define": "error",
-      "constructor-super": "error",
-      "no-class-assign": "error",
-      "no-const-assign": "error",
-      "no-dupe-class-members": "error",
-      "no-this-before-super": "error",
-      "object-shorthand": ["warn"],
-      "no-mixed-spaces-and-tabs": "warn",
-      "no-negated-condition": "warn",
-      "no-unneeded-ternary": "warn",
-      "keyword-spacing": [
-        "error",
-        {
-          before: true,
-          after: true,
-        },
-      ],
-      "jsdoc/require-returns": "warn",
-      "jsdoc/require-returns-description": "warn",
-      "jsdoc/require-param-description": "warn",
-      "jsdoc/require-jsdoc": "warn",
+      "object-shorthand": "error",
+      "no-negated-condition": "error",
+      "no-unneeded-ternary": "error",
+    },
+  },
+  {
+    name: "Browser code",
+    files: ["apps/frontend/src/**"],
+    languageOptions: {
+      globals: globals.browser,
     },
   },
   {
     files: ["**/*.{d.ts,ts,mts,tsx}"],
-    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylistic],
+    extends: [
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+      jsdoc.configs["flat/recommended-typescript-error"],
+    ],
     rules: {
       "@typescript-eslint/array-type": ["error", { default: "generic" }],
       "@typescript-eslint/restrict-template-expressions": [
@@ -149,16 +132,42 @@ export default defineConfig(
           argsIgnorePattern: "^_",
         },
       ],
+      "@typescript-eslint/switch-exhaustiveness-check": ["error"],
+      "@typescript-eslint/prefer-nullish-coalescing": [
+        "error",
+        { ignorePrimitives: { string: true } },
+      ],
+      "@typescript-eslint/dot-notation": [
+        "error",
+        { allowIndexSignaturePropertyAccess: true },
+      ],
+
+      "no-use-before-define": "off",
+      "@typescript-eslint/no-use-before-define": "error",
+
+      // TypeScript already checks these, and they are slow on large projects:
+      "import-x/default": "off",
+      "import-x/namespace": "off",
+      "import-x/no-named-as-default-member": "off",
+      "import-x/no-unresolved": "off",
 
       // Keep `@param props.x` doc names in sync with the destructured
       // parameters so they cannot silently drift on rename.
       "jsdoc/check-param-names": "error",
 
-      // We don't need this we have typescript
+      // We don't need these, we have TypeScript.
+      "jsdoc/require-jsdoc": "off",
+      "jsdoc/require-param": "off",
+      "jsdoc/require-param-description": "off",
       "jsdoc/require-returns": "off",
       "jsdoc/require-returns-description": "off",
-      "jsdoc/require-param-description": "off",
-      "jsdoc/require-jsdoc": "off",
+      "jsdoc/require-property": "off",
+      "jsdoc/require-property-description": "off",
+      "jsdoc/require-yields": "off",
+
+      // Purely cosmetic and contrary to the existing blank line between
+      // description and tags.
+      "jsdoc/tag-lines": "off",
     },
     languageOptions: {
       parserOptions: {
@@ -167,7 +176,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/frontend/**/*.{js,jsx,ts,tsx}"],
-    ...eslintReact.configs["recommended-typescript"],
+    files: ["apps/frontend/**/*.{ts,tsx}"],
+    ...eslintReact.configs["recommended-type-checked"],
   },
 );

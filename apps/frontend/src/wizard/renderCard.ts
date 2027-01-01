@@ -23,7 +23,7 @@ const CARD_HANDLERS: Record<string, CardHandler | undefined> = {
  *
  * @param url - Absolute card URL, e.g. `https://host/api/top-langs?username=x`.
  * @returns The rendered card, or the rendered error card when a param is rejected.
- * @throws When `url` is not one of the card endpoints.
+ * @throws {Error} When `url` is not one of the card endpoints.
  */
 export async function renderCard(url: string): Promise<ApiResult> {
   const { pathname, searchParams } = new URL(url);

@@ -34,8 +34,7 @@
     "test:coverage": "vitest --config vitest.config.coverage.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "turbo run lint",
-    "lint:eslint": "eslint",
+    "lint": "pnpm --filter ./apps/frontend exec astro sync && eslint --max-warnings 0",
     "lint:eslint:fix": "eslint --fix",
     "lint:knip": "knip",
     "lint:deps": "node scripts/assert-deduped.ts",
@@ -43,6 +42,9 @@
     "generate-theme-readme": "node scripts/generate-theme-readme.ts"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,css,json,jsonc,yaml,yml}": "prettier --write"
+    "*": [
+      "prettier --write --ignore-unknown",
+      "eslint --max-warnings 0 --no-warn-ignored"
+    ]
   }
 }

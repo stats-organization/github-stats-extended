@@ -68,7 +68,7 @@ class Card {
     this.border_radius = parseFloat(String(border_radius));
 
     this.colors = colors;
-    this.title = customTitle === undefined ? defaultTitle : customTitle;
+    this.title = customTitle ?? defaultTitle;
 
     this.css = "";
     this.darkCss = "";
@@ -108,7 +108,7 @@ class Card {
    * so a card never handles a missing dark palette itself:
    * `dark` runs only when the card has dark colors, and always with non-null ones.
    *
-   * @warning The caller must ensure that the returned CSS strings are properly sanitized!
+   * Warning: The caller must ensure that the returned CSS strings are properly sanitized!
    *
    * @param props The props object.
    * @param props.light Builds the CSS applied unconditionally (light/default mode).
@@ -266,7 +266,7 @@ class Card {
   };
 
   /**
-   * Builds the @media (prefers-color-scheme: dark) CSS block for the card.
+   * Builds the `@media (prefers-color-scheme: dark)` CSS block for the card.
    * Returns an empty string when no dark colors are set.
    */
   private renderDarkMediaBlock(): string {
