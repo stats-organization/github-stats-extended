@@ -55,7 +55,7 @@ export const Card = ({
       })}
       style={cardStyle}
       data-theme={
-        stage == 3
+        stage === 3
           ? backgroundColor === LIGHT_CARD_BG || !backgroundColor
             ? "light"
             : "dark"

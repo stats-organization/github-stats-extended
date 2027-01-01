@@ -68,7 +68,7 @@ const isValidColorInput = (color: string | null | undefined): boolean => {
  * Iterates over a collection of colors inputs and verifies that each is a valid color or gradient.
  *
  * @param colors Object whose values are checked as valid color inputs.
- * @return The first key where the associated input value is not valid. null if all inputs are valid.
+ * @returns The first key where the associated input value is not valid. null if all inputs are valid.
  */
 const findInvalidColor = (
   colors: Record<string, string | null | undefined>,

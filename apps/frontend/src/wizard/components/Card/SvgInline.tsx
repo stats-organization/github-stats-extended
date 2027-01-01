@@ -59,7 +59,7 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
     const loadSvg = async () => {
       const config: Record<string, string | undefined> = {
         FETCH_MULTI_PAGE_STARS: "10",
-        PAT_1: userToken as string, // even if it's null, core's retryer.js needs at least one PAT entry to run
+        PAT_1: userToken ?? "", // even if there is no token, core's retryer.ts needs at least one PAT entry to run
       };
 
       loadConfigFromEnv(config);
@@ -101,9 +101,7 @@ export function SvgInline(props: SvgInlineProps): JSX.Element {
     if (loaded && svg && containerRef.current) {
       // Attach shadow root if not already present
       let shadow = containerRef.current.shadowRoot;
-      if (!shadow) {
-        shadow = containerRef.current.attachShadow({ mode: "open" });
-      }
+      shadow ??= containerRef.current.attachShadow({ mode: "open" });
       // Clear previous content
       shadow.innerHTML = "";
       // Insert SVG

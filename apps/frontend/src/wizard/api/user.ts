@@ -44,10 +44,7 @@ const getUserMetadata = async (
   }
 };
 
-const deleteAccount = async (
-  _userId: string,
-  userKey: string,
-): Promise<unknown> => {
+const deleteAccount = async (userKey: string): Promise<unknown> => {
   try {
     const fullUrl = `https://${HOST}/api/delete-user?user_key=${userKey}`;
     const result = await axios.get(fullUrl);

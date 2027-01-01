@@ -1,3 +1,4 @@
+# Type-aware linting of frontend files needs Astro's generated types.
+pnpm --filter ./apps/frontend exec astro sync
 pnpm lint-staged
-pnpm run lint
 pnpm test

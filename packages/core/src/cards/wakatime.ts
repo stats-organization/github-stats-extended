@@ -434,6 +434,9 @@ const renderWakatimeCard = (
     case "last_year":
       titleText += ` (${i18n.t("wakatimecard.lastyear")})`;
       break;
+    case undefined:
+    default:
+      break;
   }
 
   const card = new Card({

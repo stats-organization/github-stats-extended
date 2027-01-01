@@ -34,7 +34,7 @@ const fetchRepo = async (
   pat: string | null = null,
 ): Promise<RepositoryData> => {
   let owner = username ?? "";
-  if (reponame && reponame.includes("/")) {
+  if (reponame?.includes("/")) {
     const [parsedOwner, parsedRepo] = reponame.split("/");
     owner = parsedOwner ?? "";
     reponame = parsedRepo ?? "";

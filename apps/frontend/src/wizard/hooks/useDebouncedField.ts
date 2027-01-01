@@ -74,7 +74,7 @@ export function useDebouncedField<T extends DebouncedFieldType>({
     }, delay);
 
     return () => {
-      window.clearTimeout(debounceTimeoutRef.current as number);
+      window.clearTimeout(debounceTimeoutRef.current ?? undefined);
     };
   }, [inputValue, value, onValueChange, type, delay]);
 

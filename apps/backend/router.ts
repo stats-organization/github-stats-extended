@@ -99,9 +99,7 @@ export default async (req: Request, res: Response): Promise<void> => {
     }
     case "/api/gist":
       result = getGuardResult(req.query, "gist", req.query["id"]);
-      if (!result) {
-        result = await gist(req.query);
-      }
+      result ??= await gist(req.query);
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
@@ -169,9 +167,7 @@ export default async (req: Request, res: Response): Promise<void> => {
     }
     case "/api/wakatime":
       result = getGuardResult(req.query, "wakatime", req.query["username"]);
-      if (!result) {
-        result = await wakatime(req.query);
-      }
+      result ??= await wakatime(req.query);
       if (result.status === "error - temporary") {
         setErrorCacheHeaders(res);
       } else {
