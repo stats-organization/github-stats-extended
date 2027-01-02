@@ -13,7 +13,7 @@
     "eslint": "10.17.0",
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-import-x": "4.20.4",
-    "eslint-plugin-jsdoc": "65.9.2",
+    "eslint-plugin-jsdoc": "65.10.1",
     "globals": "17.15.1",
     "husky": "9.1.7",
     "knip": "6.57.0",
